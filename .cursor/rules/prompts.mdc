@@ -1,0 +1,11 @@
+---
+description: Reglas para los prompts versionados
+globs: prompts/**
+alwaysApply: false
+---
+
+- Cada prompt es un archivo `prompts/<nombre>_v<N>.md` (p. ej. `answer_v1.md`, `judge_v1.md`).
+- **Nunca** edites una versión publicada: crea `_v<N+1>.md` y cambia `PROMPT_VERSION` en la configuración.
+- Variables con llaves simples: `{question}`, `{context}`. Sin lógica dentro del prompt.
+- El prompt de respuesta obliga a: responder solo con el contexto, citar los `chunk_id` usados y devolver `found=false` si la respuesta no está.
+- Prompts en español (el corpus y las preguntas son en español).

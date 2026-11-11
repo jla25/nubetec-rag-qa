@@ -1,0 +1,24 @@
+---
+description: Arquitectura y reglas de trabajo del proyecto (siempre activas)
+alwaysApply: true
+---
+
+# Arquitectura: puertos y adaptadores
+
+- `src/rag_service/domain/` contiene modelos (Pydantic) y puertos (`typing.Protocol`). **No importa nada** de `adapters/`, `services/`, `api/` ni librerías externas salvo Pydantic.
+- `src/rag_service/adapters/` contiene implementaciones concretas, una por módulo (p. ej. `adapters/vectorstore/pgvector.py`). Un adaptador no importa otro adaptador.
+- `src/rag_service/services/` (`IngestionService`, `QueryService`) dependen **solo de puertos**, recibidos por constructor. Nunca instancian adaptadores.
+- `src/rag_service/config/` es el **único** lugar que lee variables de entorno y el único que elige adaptadores (fábrica según `LLM_PROVIDER`, `EMBEDDINGS_PROVIDER`, `RETRIEVAL_MODE`).
+- La ingesta y la consulta no se importan entre sí; solo comparten el puerto `VectorStore`.
+- La API (`api/`) solo traduce HTTP ↔ servicios. Sin lógica de negocio.
+
+# Prohibiciones
+
+1. Nada de valores de configuración en el código (modelos, top-k, umbrales, rutas, timeouts, llaves): todo sale de `Settings`.
+2. Nada de prompts incrustados en el código: viven en `prompts/` y se cargan con el `PromptRepository`.
+3. Nunca escribas una API key en un archivo versionado. Solo `.env` (ignorado) y `.env.example` con valores vacíos.
+4. No añadas dependencias que la spec de la fase no liste.
+5. No uses LangChain, LlamaIndex, Ragas ni Google ADK.
+6. No hagas `git commit`, `git push` ni cambies de rama.
+7. No toques archivos fuera de los que lista la spec de la fase actual.
+8. Si un paso de la spec falla, DETENTE y reporta `FALLO X.Y.N: ...`. No improvises.

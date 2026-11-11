@@ -1,0 +1,12 @@
+---
+description: Convenciones de pruebas
+globs: tests/**
+alwaysApply: false
+---
+
+- pytest. Unitarios en `tests/unit/`, integración en `tests/integration/` marcados con `@pytest.mark.integration`.
+- Los tests unitarios **nunca** llaman a la red ni a Gemini: usan `FakeLLM` y `FakeEmbedder`.
+- Un archivo de test por módulo: `tests/unit/test_<modulo>.py`.
+- Cada test comprueba un comportamiento con un nombre descriptivo: `test_reingest_without_changes_creates_no_duplicates`.
+- Los PDF y Markdown reales de `docs/` se pueden usar como fixtures de solo lectura; no se modifican.
+- Se ejecutan con `docker compose run --rm test`.

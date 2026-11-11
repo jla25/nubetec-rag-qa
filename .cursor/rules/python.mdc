@@ -1,0 +1,13 @@
+---
+description: Convenciones de código Python
+globs: src/**/*.py, eval/**/*.py
+alwaysApply: false
+---
+
+- Python 3.12. Type hints en todas las funciones públicas.
+- Modelos de datos con Pydantic v2 (`BaseModel`); configuración con `pydantic-settings`.
+- Puertos como `typing.Protocol` en `domain/ports.py`.
+- Logging con el módulo estándar `logging` y el formateador JSON de `observability/`; nunca `print` en `src/`.
+- Errores: excepciones propias en `domain/errors.py`; no captures `Exception` genérica salvo en el borde de la API.
+- Funciones pequeñas y puras donde sea posible (troceado, parser de cabecera, filtro de privacidad, RRF).
+- Identificadores y docstrings en inglés.
