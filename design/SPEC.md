@@ -41,7 +41,7 @@ Corpus: 13 documentos (10 Markdown, 3 PDF) en `docs/`.
 
 | # | Hallazgo | Consecuencia de diseño |
 |---|---|---|
-| H1 | `04-politica-trabajo-hibrido-2023.md` es la v1.0 de RH-POL-011, "Vigente hasta: 2025-06-30. Reemplazada por la versión 2.0". La v2.0 es `03`. Las cifras se contradicen (días de oficina, 100% remoto, días en el extranjero 10 vs 30, apoyo de mobiliario 3.000 vs 6.000 MXN). | Leer la cabecera de cada documento como metadatos y marcar `status = vigente \| obsoleto`. Por defecto, los obsoletos no entran en el contexto del LLM (`INCLUDE_OBSOLETE=false`). |
+| H1 | `04-politica-trabajo-hibrido-2023.md` es la v1.0 de RH-POL-011, "Vigente hasta: 2025-06-30. Reemplazada por la versión 2.0". La v2.0 es `03`. Las cifras se contradicen (días de oficina, 100% remoto, días en el extranjero 10 vs 30, apoyo de mobiliario 3.000 vs 6.000 MXN). | Leer la cabecera de cada documento como metadatos y marcar `status = current \| obsolete`. Por defecto, los obsoletos no entran en el contexto del LLM (`INCLUDE_OBSOLETE=false`). |
 | H2 | La pregunta trampa del precio de la acción **sí tiene respuesta**: `01` dice que Nubetec es privada y no cotiza en bolsa. | El umbral de "no lo sé" no puede ser tan estricto que bloquee esta respuesta. Se calibra con el conjunto de evaluación (fase 4.2). |
 | H3 | Los PDF son digitales (fuentes Arial embebidas), no escaneados. `pdftotext` desordena el texto del onboarding y el orden de los pasos de licencias. PyMuPDF (modo texto) extrae el orden correcto, incluidas las filas de las tablas. La detección de tablas de PyMuPDF mezcla las filas en una sola celda. | Loader de PDF con PyMuPDF en modo texto, sin detección de tablas. No hace falta OCR. Tests de regresión sobre los PDF reales. |
 | H4 | En los PDF, los títulos se distinguen por tamaño de letra: 24 pt para el título y 18 pt para las secciones (texto a 10,5 pt). | El loader de PDF convierte los títulos a `#` / `##`. PDF y Markdown llegan normalizados al **mismo troceador**. |
@@ -204,7 +204,7 @@ Log JSON por paso con: `request_id`, `step` (`privacy`, `embed`, `retrieve`, `ga
 | `valid_from` | date null | |
 | `valid_to` | date null | |
 | `replaces` | text null | |
-| `status` | text | `vigente` \| `obsoleto` |
+| `status` | text | `current` \| `obsolete` |
 | `ingested_at` | timestamptz | |
 
 **`chunks`**
@@ -243,7 +243,7 @@ Cambiar de modelo de embeddings cambia `EMBEDDINGS_DIM` y obliga a reindexar; ca
   "sources": [
     {"doc_id": "02-politica-vacaciones.md", "title": "Política de vacaciones",
      "section": "Días de vacaciones por antigüedad", "page": null,
-     "chunk_id": "02-politica-vacaciones.md#1", "snippet": "…", "status": "vigente"}
+     "chunk_id": "02-politica-vacaciones.md#1", "snippet": "…", "status": "current"}
   ],
   "redactions": []
 }
@@ -351,9 +351,9 @@ Entorno fijado: Windows 11 · PowerShell 5.1 · Docker 29 + Compose v5 · Git 2.
 |---|---|---|
 | Base | 0.1 Verificar el entorno | *(sin commit)* |
 | | 0.2 Paquete de Cursor, especificación y corpus | `docs: add specification, Cursor rules and sample corpus` |
-| | 0.3 Estructura y Docker Compose (api, db, test) | `chore: project skeleton with Docker Compose` |
-| | 0.4 Configuración y fábrica de proveedores | `feat(config): settings and provider factory` |
-| | 0.5 Modelos de dominio e interfaces | `feat(domain): domain models and ports` |
+| | 0.3 Estructura y Docker Compose (api, db, test) | `chore: project skeleton with Docker Compose - python included on docker` |
+| | 0.4 Modelos de dominio e interfaces | `feat(domain): domain models and ports` |
+| | 0.5 Configuración y fábrica de proveedores | `feat(config): settings and provider factory` |
 | Corte 1 · Ingesta | 1.1 Loaders de Markdown y PDF + cabecera | `feat(ingest): Markdown and PDF loaders with header metadata` |
 | | 1.2 Troceador por secciones | `feat(ingest): section-based chunker that keeps tables intact` |
 | | 1.3 Embeddings Gemini y fake | `feat(embeddings): Gemini and fake embedders` |
