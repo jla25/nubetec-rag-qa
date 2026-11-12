@@ -1,14 +1,16 @@
 """Provider factory: the only place that decides which adapter implements each port.
 
-Adapters register their builders here in later phases (embeddings in 1.3, LLM in 2.2).
+Adapters register their builders here as they are added (embeddings in 1.3, vector store in
+1.4, LLM in 2.2).
 """
 
 from rag_service.adapters.embeddings.fake import FakeEmbedder
 from rag_service.adapters.embeddings.gemini import GeminiEmbedder
+from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
-from rag_service.domain.ports import LLM, Embedder
+from rag_service.domain.ports import LLM, Embedder, VectorStore
 
 llm_registry: ProviderRegistry[LLM] = ProviderRegistry("llm")
 llm_registry.declare_planned("ollama")
@@ -41,3 +43,14 @@ def build_llm(settings: Settings) -> LLM:
 def build_embedder(settings: Settings) -> Embedder:
     """Build the embedder selected by EMBEDDINGS_PROVIDER."""
     return embeddings_registry.build(settings.embeddings_provider, settings)
+
+
+def build_vector_store(settings: Settings) -> VectorStore:
+    """Build the vector store and make sure its schema exists.
+
+    There is a single backend today (pgvector); a second one would be added as another adapter
+    selected here by configuration.
+    """
+    store = PgVectorStore(database_url=settings.database_url, dimension=settings.embeddings_dim)
+    store.initialize()
+    return store

@@ -6,7 +6,7 @@ from typing import Protocol, TypeVar, runtime_checkable
 
 from pydantic import BaseModel
 
-from rag_service.domain.models import Chunk, Document, RedactionResult, RetrievedChunk
+from rag_service.domain.models import Chunk, Document, DocumentStatus, RedactionResult, RetrievedChunk
 
 TModel = TypeVar("TModel", bound=BaseModel)
 
@@ -59,6 +59,8 @@ class VectorStore(Protocol):
     def upsert_document(
         self, document: Document, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]
     ) -> int: ...
+
+    def set_status(self, doc_id: str, status: DocumentStatus) -> None: ...
 
     def delete_document(self, doc_id: str) -> None: ...
 

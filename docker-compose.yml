@@ -37,6 +37,12 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      # Integration tests use their own database so the service data is never touched.
+      TEST_DATABASE_URL: postgresql://rag:rag@db:5432/rag_test
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - ./src:/app/src
       - ./tests:/app/tests
