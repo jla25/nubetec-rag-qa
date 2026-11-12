@@ -268,7 +268,7 @@ Cambiar de modelo de embeddings cambia `EMBEDDINGS_DIM` y obliga a reindexar; ca
 | `RRF_K` | `60` | |
 | `SIMILARITY_THRESHOLD` | `0.5` | Calibrado en la fase 4.2 |
 | `INCLUDE_OBSOLETE` | `false` | |
-| `PROMPT_VERSION` | `v1` | |
+| `PROMPT_VERSION` | `v2` | `v1` se conserva; `v2` trata las negaciones explícitas como respuestas (fase 2.2.1) |
 | `PROMPTS_PATH` | `/app/prompts` | Carpeta `prompts/` del repositorio |
 | `LLM_TIMEOUT_S` | `20` | |
 | `LLM_MAX_RETRIES` | `2` | |

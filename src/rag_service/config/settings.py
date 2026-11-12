@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     include_obsolete: bool = False
 
     # Generation
-    prompt_version: str = Field(default="v1", pattern=r"^v\d+$")
+    prompt_version: str = Field(default="v2", pattern=r"^v\d+$")
     prompts_path: Path = Path("/app/prompts")
     llm_timeout_s: float = Field(default=20.0, gt=0)
     llm_max_retries: int = Field(default=2, ge=0, le=5)

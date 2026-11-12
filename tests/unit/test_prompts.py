@@ -62,9 +62,20 @@ def test_template_without_placeholders_is_rejected() -> None:
         build_answer_prompt("solo {{context}}", "q", [])
 
 
-def test_answer_v1_is_a_valid_template() -> None:
-    template = FilePromptRepository(PROMPTS_DIR).get("answer", "v1")
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_answer_prompts_are_valid_templates(version: str) -> None:
+    template = FilePromptRepository(PROMPTS_DIR).get("answer", version)
     assert template.count("{{context}}") == 1
     assert template.count("{{question}}") == 1
     for rule in ('"found": false', "cited_chunk_ids", "[chunk_id: ...]", "OBSOLETO"):
         assert rule in template
+
+
+def test_default_prompt_version_exists() -> None:
+    assert FilePromptRepository(PROMPTS_DIR).get("answer", Settings().prompt_version)
+
+
+def test_answer_v2_treats_explicit_negations_as_answers() -> None:
+    template = FilePromptRepository(PROMPTS_DIR).get("answer", "v2")
+    assert "Una respuesta puede ser negativa" in template
+    assert "solo cuando el contexto no dice nada" in template
