@@ -1,19 +1,22 @@
 """Provider factory: the only place that decides which adapter implements each port.
 
 Adapters register their builders here as they are added (embeddings in 1.3, vector store in
-1.4, LLM in 2.2). Services are assembled here too, so they only ever see ports.
+1.4, retriever in 2.1, LLM in 2.2, hybrid retrieval in 3.3). Services are assembled here too, so they only ever see ports.
 """
+
+from collections.abc import Callable
 
 from rag_service.adapters.chunking.section import SectionChunker
 from rag_service.adapters.embeddings.fake import FakeEmbedder
 from rag_service.adapters.embeddings.gemini import GeminiEmbedder
 from rag_service.adapters.loaders.markdown import MarkdownLoader
 from rag_service.adapters.loaders.pdf import PdfLoader
+from rag_service.adapters.retrieval.vector import VectorRetriever
 from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
-from rag_service.domain.ports import LLM, Embedder, VectorStore
+from rag_service.domain.ports import LLM, Embedder, Retriever, VectorStore
 from rag_service.services.ingestion import IngestionService
 
 llm_registry: ProviderRegistry[LLM] = ProviderRegistry("llm")
@@ -38,6 +41,14 @@ def _build_gemini_embedder(settings: Settings) -> Embedder:
 embeddings_registry.register("fake", lambda settings: FakeEmbedder(dimension=settings.embeddings_dim))
 embeddings_registry.register("gemini", _build_gemini_embedder)
 
+# Retrievers need the store as well as the settings, so their builders take both.
+retriever_registry: ProviderRegistry[Callable[[VectorStore], Retriever]] = ProviderRegistry("retrieval mode")
+retriever_registry.register(
+    "vector",
+    lambda settings: lambda store: VectorRetriever(build_embedder(settings), store, settings.include_obsolete),
+)
+retriever_registry.declare_planned("hybrid")
+
 
 def build_llm(settings: Settings) -> LLM:
     """Build the LLM selected by LLM_PROVIDER."""
@@ -47,6 +58,11 @@ def build_llm(settings: Settings) -> LLM:
 def build_embedder(settings: Settings) -> Embedder:
     """Build the embedder selected by EMBEDDINGS_PROVIDER."""
     return embeddings_registry.build(settings.embeddings_provider, settings)
+
+
+def build_retriever(settings: Settings, store: VectorStore) -> Retriever:
+    """Build the retriever selected by RETRIEVAL_MODE."""
+    return retriever_registry.build(settings.retrieval_mode, settings)(store)
 
 
 def build_vector_store(settings: Settings) -> VectorStore:

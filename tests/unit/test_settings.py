@@ -10,7 +10,7 @@ def test_defaults_work_without_environment() -> None:
     settings = load_settings()
     assert settings.llm_provider == "fake"
     assert settings.embeddings_provider == "fake"
-    assert settings.retrieval_mode == "hybrid"
+    assert settings.retrieval_mode == "vector"
     assert settings.top_k == 5
     assert settings.docs_path == Path("/app/docs")
 

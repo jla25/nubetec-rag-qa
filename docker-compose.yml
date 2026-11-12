@@ -29,6 +29,14 @@ services:
     volumes:
       - ./src:/app/src
       - ./docs:/app/docs:ro
+    healthcheck:
+      # The slim image has no curl: Python checks /health. With this, "up --wait" waits
+      # until the API really answers, not only until the container exists.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
   test:
     build: .

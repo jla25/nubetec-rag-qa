@@ -34,7 +34,8 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=50, ge=0)
 
     # Retrieval
-    retrieval_mode: Literal["vector", "hybrid"] = "hybrid"
+    # "vector" until hybrid retrieval exists and is measured to be better (phase 3.3).
+    retrieval_mode: Literal["vector", "hybrid"] = "vector"
     top_k: int = Field(default=5, ge=1, le=50)
     rrf_k: int = Field(default=60, ge=1)
     similarity_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
