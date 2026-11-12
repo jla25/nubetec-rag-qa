@@ -5,6 +5,7 @@
     python -m rag_service.cli ask "¿Cuántas semanas de paternidad me dan?" --url http://api:8000
     python -m rag_service.cli eval --label baseline-vector-v2
     python -m rag_service.cli eval --label retrieval-hybrid --retrieval-mode hybrid --repeats 0
+    python -m rag_service.cli eval --label faithfulness-vector-v2 --judge
 
 `retrieve` shows what the configured retriever returns for a question, with scores and the
 relevance gate decision. `generate` also builds the versioned prompt and calls the configured
@@ -16,7 +17,8 @@ question before embedding it or sending it to the LLM, and print the masked ques
 question to POST /ask of a running API and prints the JSON response, as a client would see it.
 `eval` runs the evaluation set (eval/questions.json) through the real flow and writes the report
 to eval/results/<label>.json. --prompt-version, --retrieval-mode and --top-k override the
-settings for that run only, so configurations can be compared without editing .env.
+settings for that run only, so configurations can be compared without editing .env. --judge
+also scores the faithfulness of every answer with the judge model (JUDGE_MODEL).
 """
 
 import argparse
@@ -28,6 +30,7 @@ from pathlib import Path
 import httpx
 
 from rag_service.config.factory import (
+    build_judge,
     build_llm,
     build_privacy_guard,
     build_prompt_repository,
@@ -80,7 +83,7 @@ def ask_over_http(base_url: str, questions: Sequence[str], client: httpx.Client 
 
 
 def run_evaluation(settings: Settings, args: argparse.Namespace) -> int:
-    """Run the evaluation set and save the report. Returns 1 if any run had an error."""
+    """Run the evaluation set and save the report. Returns 1 if any run or judgement had an error."""
     overrides = {
         name: value
         for name, value in (
@@ -97,6 +100,7 @@ def run_evaluation(settings: Settings, args: argparse.Namespace) -> int:
         retriever=build_retriever(settings, store),
         query=build_query_service(settings, store),
         top_k=settings.top_k,
+        judge=build_judge(settings) if args.judge else None,
     )
     report = runner.run(load_questions(Path(args.questions)), repeats=args.repeats, delay_s=args.delay_s)
     report = {
@@ -109,6 +113,8 @@ def run_evaluation(settings: Settings, args: argparse.Namespace) -> int:
             "top_k": settings.top_k,
             "similarity_threshold": settings.similarity_threshold,
             "prompt_version": settings.prompt_version,
+            "judge_model": (settings.judge_model or settings.llm_model) if args.judge else None,
+            "judge_prompt_version": settings.judge_prompt_version if args.judge else None,
             "include_obsolete": settings.include_obsolete,
             "privacy_guard_enabled": settings.privacy_guard_enabled,
         },
@@ -119,7 +125,8 @@ def run_evaluation(settings: Settings, args: argparse.Namespace) -> int:
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(format_summary(report))
     print(f"Guardado en {output.as_posix()}")
-    return int(report["summary"]["errors"] > 0)
+    summary = report["summary"]
+    return int(summary["errors"] > 0 or summary["faithfulness"]["judge_errors"] > 0)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -142,6 +149,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     evaluate.add_argument("--prompt-version", default=None)
     evaluate.add_argument("--retrieval-mode", choices=["vector", "hybrid"], default=None)
     evaluate.add_argument("--top-k", type=int, default=None)
+    evaluate.add_argument("--judge", action="store_true", help="also score faithfulness with JUDGE_MODEL")
     evaluate.add_argument("--questions", default="eval/questions.json")
     evaluate.add_argument("--results-dir", default="eval/results")
     args = parser.parse_args(argv)

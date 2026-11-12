@@ -10,6 +10,10 @@ For every question:
 A failing call (timeout, rate limit, invalid output) is recorded as an error in that run and
 the evaluation goes on; the summary counts errors so a run with errors is not mistaken for a
 measurement. With repeats=0 only retrieval is measured (no LLM calls).
+
+With a faithfulness judge, every run that answered (found=true) is also judged against the
+chunks it cites. Faithfulness does not change whether a run passes (so reports stay comparable
+with the ones before phase 3.4): it is reported apart, with the claims the judge rejected.
 """
 
 import time
@@ -18,7 +22,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from rag_service.domain.errors import RagServiceError
-from rag_service.domain.ports import PrivacyGuard, Retriever
+from rag_service.domain.ports import FaithfulnessJudge, PrivacyGuard, Retriever
 from rag_service.evaluation.dataset import EvalQuestion
 from rag_service.evaluation.metrics import check_answer, first_hit_rank
 from rag_service.services.query import QueryService
@@ -33,6 +37,7 @@ class EvaluationRunner:
         retriever: Retriever,
         query: QueryService,
         top_k: int,
+        judge: FaithfulnessJudge | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.perf_counter,
     ) -> None:
@@ -40,6 +45,7 @@ class EvaluationRunner:
         self._retriever = retriever
         self._query = query
         self._top_k = top_k
+        self._judge = judge
         self._sleep = sleep
         self._clock = clock
 
@@ -79,11 +85,12 @@ class EvaluationRunner:
 
     def _run_once(self, question: EvalQuestion) -> dict[str, Any]:
         try:
-            answer = self._query.ask(question.question)
+            trace = self._query.ask_traced(question.question)
         except RagServiceError as exc:
             return {"error": f"{type(exc).__name__}: {exc}", "passed": False}
+        answer = trace.answer
         checks = check_answer(question, answer)
-        return {
+        run: dict[str, Any] = {
             "found": answer.found,
             "answer": answer.answer,
             "source_docs": [source.doc_id for source in answer.sources],
@@ -91,6 +98,13 @@ class EvaluationRunner:
             "checks": checks,
             "passed": all(checks.values()),
         }
+        if self._judge is not None and answer.found:
+            try:
+                verdict = self._judge.judge(answer.answer, trace.cited_chunks())
+                run["faithfulness"] = verdict.model_dump()
+            except RagServiceError as exc:
+                run["faithfulness"] = {"error": f"{type(exc).__name__}: {exc}"}
+        return run
 
 
 def _ratio(hits: int, total: int) -> dict[str, Any]:
@@ -126,8 +140,20 @@ def summarize(results: Sequence[dict[str, Any]]) -> dict[str, Any]:
             "current_version": count(lambda r, run: r["current_version"]),
             "privacy": count(lambda r, run: bool(r["expected_redactions"])),
         },
+        "faithfulness": _faithfulness(results),
         "unstable_questions": [r["id"] for r in results if not r["stable"]],
         "errors": len(runs) - len(ok),
+    }
+
+
+def _faithfulness(results: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    judged = [(r, run["faithfulness"]) for r in results for run in r["runs"] if "faithfulness" in run]
+    scored = [verdict["score"] for _, verdict in judged if verdict.get("score") is not None]
+    return {
+        "judged": len(judged),
+        "mean_score": round(sum(scored) / len(scored), 3) if scored else None,
+        "with_unsupported_claims": sorted({r["id"] for r, verdict in judged if verdict.get("unsupported_claims")}),
+        "judge_errors": sum(1 for _, verdict in judged if "error" in verdict),
     }
 
 
@@ -161,6 +187,13 @@ def format_summary(report: dict[str, Any]) -> str:
         lines.append(
             f"{result['id']:>2}  {result['category']:<9}  {passed}/{len(result['runs'])}   "
             f"{'sí' if result['stable'] else 'NO':<7}  {'-' if rank is None else rank}"
+        )
+    faithfulness = summary["faithfulness"]
+    if faithfulness["judged"]:
+        lines.append(
+            f"Fidelidad: media {faithfulness['mean_score']} en {faithfulness['judged']} respuestas · "
+            f"con afirmaciones no apoyadas: {faithfulness['with_unsupported_claims'] or 'ninguna'} · "
+            f"errores del juez: {faithfulness['judge_errors']}"
         )
     lines.append(f"Inestables: {summary['unstable_questions'] or 'ninguna'} · Errores: {summary['errors']}")
     return "\n".join(lines)

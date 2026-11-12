@@ -6,7 +6,14 @@ from typing import Protocol, TypeVar, runtime_checkable
 
 from pydantic import BaseModel
 
-from rag_service.domain.models import Chunk, Document, DocumentStatus, RedactionResult, RetrievedChunk
+from rag_service.domain.models import (
+    Chunk,
+    Document,
+    DocumentStatus,
+    FaithfulnessVerdict,
+    RedactionResult,
+    RetrievedChunk,
+)
 
 TModel = TypeVar("TModel", bound=BaseModel)
 
@@ -14,6 +21,7 @@ __all__ = [
     "Chunker",
     "DocumentLoader",
     "Embedder",
+    "FaithfulnessJudge",
     "LLM",
     "PrivacyGuard",
     "PromptRepository",
@@ -97,3 +105,10 @@ class PrivacyGuard(Protocol):
     """Masks personal data before text leaves the service."""
 
     def redact(self, text: str) -> RedactionResult: ...
+
+
+@runtime_checkable
+class FaithfulnessJudge(Protocol):
+    """Decides how much of an answer is supported by the sources it cites."""
+
+    def judge(self, answer: str, sources: Sequence[RetrievedChunk]) -> FaithfulnessVerdict: ...

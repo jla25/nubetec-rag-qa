@@ -23,7 +23,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from rag_service.domain.errors import RagServiceError
-from rag_service.domain.models import Answer, LLMAnswer, RetrievedChunk, Source
+from rag_service.domain.models import Answer, DomainModel, LLMAnswer, RetrievedChunk, Source
 from rag_service.domain.ports import LLM, PrivacyGuard, PromptRepository, Retriever
 from rag_service.services.prompting import build_answer_prompt
 from rag_service.services.relevance import best_similarity, passes_relevance_gate
@@ -67,6 +67,18 @@ def validate_citations(cited: Sequence[str], retrieved: Sequence[RetrievedChunk]
     return valid, discarded
 
 
+class QueryTrace(DomainModel):
+    """An answer together with the chunks it was built from (used by the evaluation)."""
+
+    answer: Answer
+    retrieved: list[RetrievedChunk]
+
+    def cited_chunks(self) -> list[RetrievedChunk]:
+        """The retrieved chunks the answer cites, in citation order."""
+        by_id = {chunk.chunk.chunk_id: chunk for chunk in self.retrieved}
+        return [by_id[source.chunk_id] for source in self.answer.sources]
+
+
 class QueryService:
     """Answers questions using only retrieved, current documentation."""
 
@@ -97,6 +109,10 @@ class QueryService:
         self._new_request_id = new_request_id
 
     def ask(self, question: str) -> Answer:
+        return self.ask_traced(question).answer
+
+    def ask_traced(self, question: str) -> QueryTrace:
+        """Same flow as ask(), also returning the retrieved chunks."""
         request_id = self._new_request_id()
 
         with self._step(request_id, "privacy", question_chars=len(question)) as log:
@@ -118,7 +134,8 @@ class QueryService:
             if not passed:
                 log["found"] = False
         if not passed:
-            return Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER, redactions=redactions)
+            not_found = Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER, redactions=redactions)
+            return QueryTrace(answer=not_found, retrieved=chunks)
 
         with self._step(request_id, "llm", prompt_version=self._prompt_version) as log:
             prompt = build_answer_prompt(self._template, question, chunks)
@@ -130,16 +147,18 @@ class QueryService:
             found = reply.found and bool(valid)
             log.update(valid_citations=valid, discarded_citations=discarded, found=found)
         if not found:
-            return Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER, redactions=redactions)
+            not_found = Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER, redactions=redactions)
+            return QueryTrace(answer=not_found, retrieved=chunks)
 
         by_id = {chunk.chunk.chunk_id: chunk for chunk in chunks}
-        return Answer(
+        answer = Answer(
             request_id=request_id,
             found=True,
             answer=reply.answer,
             sources=[to_source(by_id[chunk_id]) for chunk_id in valid],
             redactions=redactions,
         )
+        return QueryTrace(answer=answer, retrieved=chunks)
 
     @contextmanager
     def _step(self, request_id: str, step: str, **fields: Any) -> Iterator[dict[str, Any]]:

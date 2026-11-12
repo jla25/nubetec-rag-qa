@@ -67,6 +67,37 @@ evidencia en el repositorio.
   mejora el hit rate o el MRR en alguno de los dos conjuntos sin empeorar las respuestas. Si
   empata, se queda la vectorial: una consulta menos y una puntuación (coseno) que se interpreta
   y se umbraliza directamente.
-- Evidencia: `eval/results/baseline-hybrid-v2.json`, `lexical-hybrid-v2.json`,
-  `retrieval-vector.json` y `retrieval-hybrid.json`. Conclusión: se añade en la fase siguiente
-  con las cifras.
+- Resultados (3 repeticiones; evidencia en `eval/results/baseline-hybrid-v2.json`,
+  `lexical-hybrid-v2.json`, `retrieval-vector.json` y `retrieval-hybrid.json`):
+
+  | | Vectorial | Híbrida |
+  |---|---|---|
+  | Principal: hit rate / MRR | 13/13 · 1.0 | 13/13 · 1.0 |
+  | Léxico: hit rate / MRR | 9/9 · 1.0 | 9/9 · 1.0 |
+  | Respuestas correctas | 45/45 y 27/27 | 45/45 y 27/27 |
+  | Latencia media de recuperación | 263 ms | 277 ms |
+
+- Decisión: empate, así que se aplica la regla y `RETRIEVAL_MODE=vector` sigue por defecto.
+  Los 14 ms de diferencia no deciden nada (la llamada de embedding domina la latencia); decide
+  la simplicidad: una consulta menos y una sola puntuación, el coseno, que es la que usa el umbral.
+- Cuándo activar la híbrida: si el corpus crece y aparecen documentos parecidos entre sí, códigos
+  ambiguos o un modelo de embeddings más débil. Con los embeddings de prueba (bolsa de palabras) la
+  híbrida sí recupera las preguntas léxicas que la vectorial pierde: el mecanismo está probado y
+  se activa sin tocar código.
+
+## 3.4 — Fidelidad a las fuentes (juez LLM)
+
+- Juez propio (`LLMJudge`, prompt versionado `prompts/judge_v1.md`) en lugar de Ragas: sin
+  dependencias nuevas y defendible línea a línea.
+- Modelo del juez más capaz que el que responde (`JUDGE_MODEL=gemini-3.8-flash` frente a
+  `gemini-3.5-flash-lite`): un modelo que se evalúa a sí mismo tiende a darse por bueno. Solo se
+  usa en la evaluación, nunca en `/ask`.
+- El juez no da un número: divide la respuesta en afirmaciones atómicas y marca cada una como
+  respaldada o no por los fragmentos **citados**. La puntuación se calcula en código
+  (respaldadas / total), así que cada veredicto se puede revisar y reproducir.
+- Una relación causal que las fuentes no establecen ("por lo que") cuenta como afirmación no
+  respaldada aunque los dos hechos sí lo estén: es el caso de la pregunta 4 (fase 2.2.1).
+- La fidelidad se informa aparte y no cambia si una ejecución "pasa", para que los informes
+  sigan siendo comparables con los anteriores.
+- Evidencia: `eval/results/faithfulness-vector-v2.json` y `lexical-faithfulness-vector-v2.json`.
+  Resultados: se añaden en la fase siguiente con las cifras.

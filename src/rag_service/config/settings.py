@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # Providers
     llm_provider: ProviderName = "fake"
     llm_model: str | None = None
+    # Faithfulness judge (evaluation only). Same provider as the LLM; LLM_MODEL if empty.
+    judge_model: str | None = None
     embeddings_provider: ProviderName = "fake"
     embeddings_model: str | None = None
     embeddings_dim: int = Field(default=768, ge=8, le=4096)
@@ -46,6 +48,7 @@ class Settings(BaseSettings):
     # Generation
     prompt_version: str = Field(default="v2", pattern=r"^v\d+$")
     prompts_path: Path = Path("/app/prompts")
+    judge_prompt_version: str = Field(default="v1", pattern=r"^v\d+$")
     llm_timeout_s: float = Field(default=20.0, gt=0)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
 
@@ -53,7 +56,7 @@ class Settings(BaseSettings):
     privacy_guard_enabled: bool = True
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
-    @field_validator("llm_model", "embeddings_model", "gemini_api_key", mode="before")
+    @field_validator("llm_model", "judge_model", "embeddings_model", "gemini_api_key", mode="before")
     @classmethod
     def _empty_string_is_none(cls, value: object) -> object:
         if isinstance(value, str) and value.strip() == "":

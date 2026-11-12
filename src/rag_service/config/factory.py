@@ -2,7 +2,7 @@
 
 Adapters register their builders here as they are added (embeddings in 1.3, vector store in
 1.4, retriever in 2.1, LLM in 2.2, privacy guard in 3.1, hybrid retrieval in 3.3). Services are assembled here too
-(ingestion in 1.5, query in 2.3), so they only ever see ports.
+(ingestion in 1.5, query in 2.3, faithfulness judge in 3.4), so they only ever see ports.
 """
 
 from collections.abc import Callable
@@ -22,7 +22,16 @@ from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
-from rag_service.domain.ports import LLM, Embedder, PrivacyGuard, PromptRepository, Retriever, VectorStore
+from rag_service.domain.ports import (
+    LLM,
+    Embedder,
+    FaithfulnessJudge,
+    PrivacyGuard,
+    PromptRepository,
+    Retriever,
+    VectorStore,
+)
+from rag_service.services.faithfulness import LLMJudge
 from rag_service.services.ingestion import IngestionService
 from rag_service.services.query import QueryService
 
@@ -135,4 +144,15 @@ def build_query_service(settings: Settings, store: VectorStore) -> QueryService:
         top_k=settings.top_k,
         similarity_threshold=settings.similarity_threshold,
         log_question=settings.privacy_guard_enabled,
+    )
+
+
+def build_judge(settings: Settings) -> FaithfulnessJudge:
+    """Faithfulness judge for the evaluation: same provider as the LLM, model JUDGE_MODEL
+    (LLM_MODEL if empty), prompt prompts/judge_<JUDGE_PROMPT_VERSION>.md."""
+    judge_settings = settings.model_copy(update={"llm_model": settings.judge_model or settings.llm_model})
+    return LLMJudge(
+        llm=build_llm(judge_settings),
+        prompts=build_prompt_repository(settings),
+        prompt_version=settings.judge_prompt_version,
     )

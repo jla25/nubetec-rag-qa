@@ -120,3 +120,24 @@ class RedactionResult(DomainModel):
 
     text: str
     redactions: list[str] = Field(default_factory=list)
+
+
+class ClaimCheck(DomainModel):
+    """One atomic claim of an answer and whether the sources support it."""
+
+    claim: str
+    supported: bool
+
+
+class JudgeOutput(DomainModel):
+    """Structured output expected from the faithfulness judge LLM."""
+
+    claims: list[ClaimCheck] = Field(default_factory=list)
+
+
+class FaithfulnessVerdict(DomainModel):
+    """Share of the answer's claims supported by its cited sources (None if it has no claims)."""
+
+    score: float | None
+    claims_total: int
+    unsupported_claims: list[str] = Field(default_factory=list)

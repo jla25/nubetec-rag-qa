@@ -1,19 +1,18 @@
-"""Builds the answering prompt from a versioned template, the question and the chunks.
+"""Builds prompts from versioned templates.
 
-The template marks where the context and the question go with {{context}} and {{question}}.
-Both are filled in a single pass, so text inside the question or the chunks that looks like
-a placeholder is never expanded. Each chunk is preceded by a "[chunk_id: ...]" marker: those
-are the only ids the model may cite, and the query service (phase 2.3) discards any other.
+Templates mark where each value goes with {{name}}. All values are filled in a single pass, so
+text inside the question, the chunks or an answer that looks like a placeholder is never
+expanded. Each chunk is preceded by a "[chunk_id: ...]" marker: in the answering prompt those
+are the only ids the model may cite, and the query service discards any other.
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from rag_service.domain.errors import ConfigurationError
 from rag_service.domain.models import RetrievedChunk
 
-_PLACEHOLDER = re.compile(r"\{\{(context|question)\}\}")
-_REQUIRED = {"context", "question"}
+_PLACEHOLDER = re.compile(r"\{\{([a-z_]+)\}\}")
 
 
 def format_context(chunks: Sequence[RetrievedChunk]) -> str:
@@ -22,10 +21,19 @@ def format_context(chunks: Sequence[RetrievedChunk]) -> str:
     return "\n\n---\n\n".join(f"[chunk_id: {c.chunk.chunk_id}]\n{c.chunk.text}" for c in chunks)
 
 
-def build_answer_prompt(template: str, question: str, chunks: Sequence[RetrievedChunk]) -> str:
-    """Fill the template. Fails if it lacks one of the two placeholders."""
-    missing = _REQUIRED - set(_PLACEHOLDER.findall(template))
+def fill_template(template: str, values: Mapping[str, str]) -> str:
+    """Replace every {{name}} of `values` in one pass. Fails if the template lacks one of them."""
+    missing = set(values) - set(_PLACEHOLDER.findall(template))
     if missing:
         raise ConfigurationError(f"Prompt template lacks placeholders: {sorted(missing)}")
-    values = {"context": format_context(chunks), "question": question.strip()}
-    return _PLACEHOLDER.sub(lambda match: values[match.group(1)], template)
+    return _PLACEHOLDER.sub(lambda m: values.get(m.group(1), m.group(0)), template)
+
+
+def build_answer_prompt(template: str, question: str, chunks: Sequence[RetrievedChunk]) -> str:
+    """Answering prompt: the retrieved chunks and the (masked) question."""
+    return fill_template(template, {"context": format_context(chunks), "question": question.strip()})
+
+
+def build_judge_prompt(template: str, answer: str, sources: Sequence[RetrievedChunk]) -> str:
+    """Faithfulness prompt: the cited chunks and the answer to check against them."""
+    return fill_template(template, {"sources": format_context(sources), "answer": answer.strip()})
