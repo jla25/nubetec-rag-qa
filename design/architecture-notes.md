@@ -115,3 +115,23 @@ evidencia en el repositorio.
 
 - `ARCHITECTURE.md` reúne estas notas con los diagramas y las respuestas de escalado. Este
   archivo se conserva como registro cronológico de lo medido.
+
+## 3.6 — Prompt `answer_v3`: condiciones y relaciones inventadas
+
+- Motivo: los dos fallos de fidelidad de la 3.4. En la pregunta 1 el modelo lee la fila
+  "Años cumplidos: 1 → 12 días" como "el primer año tienes 12 días", cuando el documento dice
+  que se generan al cumplir el año y que antes solo se pueden adelantar 5. En la 4 añade una
+  causa que el documento no establece.
+- `answer_v3` = `answer_v2` + dos reglas generales, sin ejemplos del corpus: respetar cuándo y a
+  quién se aplica cada cosa (plazos, antigüedad, importes, colectivos, encabezados de tabla) y no
+  añadir causas, consecuencias ni motivos que el contexto no establece. `v2` no se modifica.
+- Riesgo: ajustar el prompt a las mismas preguntas con las que se mide. Control: un conjunto
+  apartado, `eval/questions_conditions.json` (8 preguntas cuya respuesta depende de una condición,
+  de otros apartados del corpus), escrito antes de ejecutar `v3` y no usado para redactar sus
+  reglas. Se mide con `v2` y con `v3`.
+- Regla de decisión, fijada antes de medir: `v3` pasa a ser `PROMPT_VERSION` por defecto solo si
+  (a) no baja ninguna métrica de respuestas correctas en ningún conjunto, (b) mejora la fidelidad
+  media del conjunto principal y (c) no empeora la fidelidad del conjunto apartado. Si no, se
+  queda `v2` y la limitación se documenta.
+- Evidencia: `eval/results/faithfulness-vector-v3.json`, `lexical-faithfulness-vector-v3.json`,
+  `conditions-faithfulness-vector-v2.json` y `conditions-faithfulness-vector-v3.json`.

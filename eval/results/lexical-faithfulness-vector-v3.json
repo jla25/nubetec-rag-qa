@@ -1,0 +1,915 @@
+{
+  "label": "lexical-faithfulness-vector-v3",
+  "config": {
+    "llm_provider": "gemini",
+    "llm_model": "gemini-3.5-flash-lite",
+    "embeddings_model": "gemini-embedding-001",
+    "retrieval_mode": "vector",
+    "top_k": 5,
+    "similarity_threshold": 0.58,
+    "prompt_version": "v3",
+    "judge_model": "gemini-3.8-flash",
+    "judge_prompt_version": "v1",
+    "include_obsolete": false,
+    "privacy_guard_enabled": true
+  },
+  "created_at": "2026-11-12T19:36:40+00:00",
+  "repeats": 3,
+  "top_k": 5,
+  "summary": {
+    "retrieval": {
+      "hit_rate_at_k": {
+        "hits": 9,
+        "total": 9,
+        "rate": 1.0
+      },
+      "mrr": 1.0,
+      "mean_ms": 331.4
+    },
+    "answers": {
+      "runs_passed": {
+        "hits": 27,
+        "total": 27,
+        "rate": 1.0
+      },
+      "found_correct": {
+        "hits": 27,
+        "total": 27,
+        "rate": 1.0
+      },
+      "content_correct": {
+        "hits": 27,
+        "total": 27,
+        "rate": 1.0
+      },
+      "abstention": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "current_version": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "privacy": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      }
+    },
+    "faithfulness": {
+      "judged": 27,
+      "mean_score": 0.975,
+      "with_unsupported_claims": [
+        101
+      ],
+      "judge_errors": 0
+    },
+    "unstable_questions": [],
+    "errors": 0
+  },
+  "questions": [
+    {
+      "id": 101,
+      "category": "lexico",
+      "question": "¿De qué trata la RH-POL-007?",
+      "expected_docs": [
+        "08"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "08-politica-capacitacion.md",
+          "08-politica-capacitacion.md",
+          "08-politica-capacitacion.md",
+          "02-politica-vacaciones.md",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 352.3
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "La RH-POL-007 es la Política de capacitación y desarrollo, a cargo de Recursos Humanos.",
+          "source_docs": [
+            "08-politica-capacitacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "La RH-POL-007 es la Política de capacitación y desarrollo de Nubetec, a cargo de Recursos Humanos.",
+          "source_docs": [
+            "08-politica-capacitacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 0.667,
+            "claims_total": 3,
+            "unsupported_claims": [
+              "La política pertenece a Nubetec"
+            ]
+          }
+        },
+        {
+          "found": true,
+          "answer": "La RH-POL-007 es la Política de capacitación y desarrollo de Nubetec, a cargo de Recursos Humanos.",
+          "source_docs": [
+            "08-politica-capacitacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 0.667,
+            "claims_total": 3,
+            "unsupported_claims": [
+              "La política corresponde a Nubetec."
+            ]
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 102,
+      "category": "lexico",
+      "question": "¿Qué es un SEV3?",
+      "expected_docs": [
+        "10"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "06-seguridad-de-la-informacion.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 331.9
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Un SEV3 se define como una falla menor con alternativa disponible, con un tiempo de respuesta de siguiente día hábil y actualización a clientes que no aplica.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 3,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Un SEV3 se define como una falla menor con alternativa disponible.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Un SEV3 es una falla menor con alternativa disponible, con un tiempo de respuesta de siguiente día hábil y actualización a clientes no aplica.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 3,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 103,
+      "category": "lexico",
+      "question": "¿En cuánto tiempo hay que hacer el postmortem de un SEV2?",
+      "expected_docs": [
+        "10"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "13-manual-de-onboarding.pdf"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 350.4
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Todo SEV2 requiere un postmortem en un máximo de 5 días hábiles.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Todo SEV2 requiere un postmortem en un máximo de 5 días hábiles.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Todo SEV1 y SEV2 requiere un postmortem en un máximo de 5 días hábiles.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 104,
+      "category": "lexico",
+      "question": "¿Puedo usar una memoria USB en mi equipo?",
+      "expected_docs": [
+        "06"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "06-seguridad-de-la-informacion.md",
+          "05-apoyo-home-office.md",
+          "03-politica-trabajo-remoto.md",
+          "05-apoyo-home-office.md",
+          "06-seguridad-de-la-informacion.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 332.0
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "No, las memorias USB están bloqueadas en los equipos corporativos.",
+          "source_docs": [
+            "06-seguridad-de-la-informacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "No, las memorias USB están bloqueadas en los equipos corporativos.",
+          "source_docs": [
+            "06-seguridad-de-la-informacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "No, las memorias USB están bloqueadas en los equipos corporativos.",
+          "source_docs": [
+            "06-seguridad-de-la-informacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 105,
+      "category": "lexico",
+      "question": "¿Dónde descargo mis CFDI de nómina?",
+      "expected_docs": [
+        "07"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "07-faq-nomina-y-prestaciones.md",
+          "13-manual-de-onboarding.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "05-apoyo-home-office.md",
+          "07-faq-nomina-y-prestaciones.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 318.8
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Puedes descargar los CFDI de nómina en el portal Gente, dentro de la sección \"Mis recibos\".",
+          "source_docs": [
+            "07-faq-nomina-y-prestaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Puedes descargar los CFDI de nómina en el portal Gente, sección \"Mis recibos\".",
+          "source_docs": [
+            "07-faq-nomina-y-prestaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Puedes descargar los CFDI de nómina en el portal Gente, dentro de la sección \"Mis recibos\".",
+          "source_docs": [
+            "07-faq-nomina-y-prestaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 106,
+      "category": "lexico",
+      "question": "¿Quién es la CFO?",
+      "expected_docs": [
+        "01"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "01-bienvenida-y-organizacion.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "05-apoyo-home-office.md",
+          "01-bienvenida-y-organizacion.md",
+          "11-politica-gastos-y-viajes.pdf"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 357.4
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "La CFO de Nubetec es Patricia Cárdenas.",
+          "source_docs": [
+            "01-bienvenida-y-organizacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "La CFO de Nubetec es Patricia Cárdenas.",
+          "source_docs": [
+            "01-bienvenida-y-organizacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "La CFO de Nubetec es Patricia Cárdenas.",
+          "source_docs": [
+            "01-bienvenida-y-organizacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 107,
+      "category": "lexico",
+      "question": "Según la RH-POL-011, ¿cuántos días de oficina tiene Ingeniería?",
+      "expected_docs": [
+        "03"
+      ],
+      "expected_found": true,
+      "current_version": true,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "02-politica-vacaciones.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 300.9
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "El área de Ingeniería y Producto tiene 1 día en oficina por semana, siendo el día fijo el miércoles.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "El área de Ingeniería y Producto tiene 1 día en oficina por semana, el cual es el miércoles.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "El área de Ingeniería y Producto tiene 1 día de oficina por semana, siendo el día fijo el miércoles.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 108,
+      "category": "lexico",
+      "question": "¿Qué regula el ING-PRO-003?",
+      "expected_docs": [
+        "10"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "10-proceso-incidentes-produccion.md",
+          "12-politica-licencias-y-permisos.pdf"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 313.8
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "El documento ING-PRO-003 v3.0 regula el proceso de incidentes en producción, abarcando las severidades, guardias (on-call), pasos ante un incidente y el postmortem.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 5,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "El documento ING-PRO-003 regula el proceso de incidentes en producción, abarcando las guardias (on-call), las severidades, los pasos ante un incidente y el postmortem.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 5,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "El documento ING-PRO-003 regula el proceso de incidentes en producción, abarcando las severidades, guardias (on-call), pasos ante un incidente y postmortems.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md",
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 5,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 109,
+      "category": "lexico",
+      "question": "¿Qué es el buddy?",
+      "expected_docs": [
+        "13"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "13-manual-de-onboarding.pdf",
+          "08-politica-capacitacion.md",
+          "05-apoyo-home-office.md",
+          "10-proceso-incidentes-produccion.md",
+          "03-politica-trabajo-remoto.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 324.8
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Un buddy es una persona de otro equipo que se te asigna para acompañarte durante tus primeros 3 meses en la empresa.",
+          "source_docs": [
+            "13-manual-de-onboarding.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "El buddy es una persona de otro equipo que se te asigna para acompañarte durante tus primeros 3 meses en la empresa.",
+          "source_docs": [
+            "13-manual-de-onboarding.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Un buddy es una persona de otro equipo que se te asigna para acompañarte durante tus primeros 3 meses en la empresa.",
+          "source_docs": [
+            "13-manual-de-onboarding.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    }
+  ]
+}

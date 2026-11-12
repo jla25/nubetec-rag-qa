@@ -1,0 +1,29 @@
+{
+  "description": "Held-out set for prompt answer_v3 (phase 3.6). Questions whose correct answer depends on a condition: a deadline, a seniority, an amount, who it applies to. Written before running answer_v3 and never used to write its rules, so an improvement here is not overfitting to the main set. Same format and rules as questions.json.",
+  "questions": [
+    {"id": 201, "category": "condicion", "question": "¿Puedo pedir un anticipo para un viaje de 2 días?",
+     "expected_docs": ["11"], "expected_found": true,
+     "expected_content": [["más de 3 días", "mas de 3 dias", "más de tres días", "mas de tres dias"]]},
+    {"id": 202, "category": "condicion", "question": "¿Cuántos días de vacaciones puedo pasar al año siguiente?",
+     "expected_docs": ["02"], "expected_found": true,
+     "expected_content": [["5 días", "5 dias", "cinco días", "cinco dias"]]},
+    {"id": 203, "category": "condicion", "question": "Si estoy incapacitado por enfermedad, ¿me pagan el 100% del salario?",
+     "expected_docs": ["12"], "expected_found": true,
+     "expected_content": [["3 días", "3 dias", "tres días", "tres dias"]]},
+    {"id": 204, "category": "condicion", "question": "¿Puedo tener una tarjeta corporativa?",
+     "expected_docs": ["11"], "expected_found": true,
+     "expected_content": [["director"], ["4 viajes", "cuatro viajes"]]},
+    {"id": 205, "category": "condicion", "question": "¿Puedo volar en clase ejecutiva?",
+     "expected_docs": ["11"], "expected_found": true,
+     "expected_content": [["8 horas", "ocho horas"]]},
+    {"id": 206, "category": "condicion", "question": "¿Cuánto tiempo tengo para disfrutar mis vacaciones?",
+     "expected_docs": ["02"], "expected_found": true,
+     "expected_content": [["18 meses", "dieciocho meses"]]},
+    {"id": 207, "category": "condicion", "question": "¿Puedo pedir un permiso sin goce de sueldo de 2 meses?",
+     "expected_docs": ["12"], "expected_found": true,
+     "expected_content": [["30 días", "30 dias", "treinta días", "treinta dias"]]},
+    {"id": 208, "category": "condicion", "question": "¿Necesito la aprobación del director para un informe de gastos de 25,000 MXN?",
+     "expected_docs": ["11"], "expected_found": true,
+     "expected_content": [["20,000", "20000", "20.000", "veinte mil"]]}
+  ]
+}

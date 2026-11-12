@@ -62,7 +62,7 @@ def test_template_without_placeholders_is_rejected() -> None:
         build_answer_prompt("solo {{context}}", "q", [])
 
 
-@pytest.mark.parametrize("version", ["v1", "v2"])
+@pytest.mark.parametrize("version", ["v1", "v2", "v3"])
 def test_answer_prompts_are_valid_templates(version: str) -> None:
     template = FilePromptRepository(PROMPTS_DIR).get("answer", version)
     assert template.count("{{context}}") == 1
@@ -79,3 +79,12 @@ def test_answer_v2_treats_explicit_negations_as_answers() -> None:
     template = FilePromptRepository(PROMPTS_DIR).get("answer", "v2")
     assert "Una respuesta puede ser negativa" in template
     assert "solo cuando el contexto no dice nada" in template
+
+
+def test_answer_v3_adds_conditions_and_no_invented_causes() -> None:
+    v2 = FilePromptRepository(PROMPTS_DIR).get("answer", "v2")
+    v3 = FilePromptRepository(PROMPTS_DIR).get("answer", "v3")
+    assert "Respeta cuándo y a quién se aplica cada cosa" in v3
+    assert "No añadas relaciones entre hechos que el contexto no establece" in v3
+    assert "Una respuesta puede ser negativa" in v3  # keeps the v2 rule
+    assert "Respeta cuándo" not in v2  # v2 is unchanged

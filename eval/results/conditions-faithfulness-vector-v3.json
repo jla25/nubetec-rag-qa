@@ -1,0 +1,818 @@
+{
+  "label": "conditions-faithfulness-vector-v3",
+  "config": {
+    "llm_provider": "gemini",
+    "llm_model": "gemini-3.5-flash-lite",
+    "embeddings_model": "gemini-embedding-001",
+    "retrieval_mode": "vector",
+    "top_k": 5,
+    "similarity_threshold": 0.58,
+    "prompt_version": "v3",
+    "judge_model": "gemini-3.8-flash",
+    "judge_prompt_version": "v1",
+    "include_obsolete": false,
+    "privacy_guard_enabled": true
+  },
+  "created_at": "2026-11-12T19:42:56+00:00",
+  "repeats": 3,
+  "top_k": 5,
+  "summary": {
+    "retrieval": {
+      "hit_rate_at_k": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "mrr": 1.0,
+      "mean_ms": 331.9
+    },
+    "answers": {
+      "runs_passed": {
+        "hits": 24,
+        "total": 24,
+        "rate": 1.0
+      },
+      "found_correct": {
+        "hits": 24,
+        "total": 24,
+        "rate": 1.0
+      },
+      "content_correct": {
+        "hits": 24,
+        "total": 24,
+        "rate": 1.0
+      },
+      "abstention": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "current_version": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "privacy": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      }
+    },
+    "faithfulness": {
+      "judged": 24,
+      "mean_score": 0.934,
+      "with_unsupported_claims": [
+        201,
+        203,
+        207
+      ],
+      "judge_errors": 0
+    },
+    "unstable_questions": [],
+    "errors": 0
+  },
+  "questions": [
+    {
+      "id": 201,
+      "category": "condicion",
+      "question": "¿Puedo pedir un anticipo para un viaje de 2 días?",
+      "expected_docs": [
+        "11"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 343.1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "No, los anticipos solo se pueden pedir si el viaje dura más de 3 días.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 0.0,
+            "claims_total": 1,
+            "unsupported_claims": [
+              "Los anticipos solo se pueden pedir si el viaje dura más de 3 días"
+            ]
+          }
+        },
+        {
+          "found": true,
+          "answer": "Si el viaje dura más de 3 días, puedes pedir un anticipo de hasta el 70% del gasto estimado. Para un viaje de 2 días no se menciona la posibilidad de pedir un anticipo.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Si el viaje dura más de 3 días, puedes pedir un anticipo de hasta el 70% del gasto estimado en el portal Gastos. Para un viaje de 2 días no se menciona la posibilidad de pedir anticipo.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 202,
+      "category": "condicion",
+      "question": "¿Cuántos días de vacaciones puedo pasar al año siguiente?",
+      "expected_docs": [
+        "02"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 357.6
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Se pueden acumular como máximo 5 días al siguiente periodo. Los días que excedan ese límite y no se tomen dentro del plazo se pierden.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Se pueden acumular como máximo 5 días al siguiente periodo. Los días que excedan ese límite y no se tomen dentro del plazo se pierden.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Se pueden acumular como máximo 5 días de vacaciones al siguiente periodo. Los días que excedan ese límite y no se tomen dentro del plazo se pierden.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 203,
+      "category": "condicion",
+      "question": "Si estoy incapacitado por enfermedad, ¿me pagan el 100% del salario?",
+      "expected_docs": [
+        "12"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "12-politica-licencias-y-permisos.pdf",
+          "07-faq-nomina-y-prestaciones.md",
+          "12-politica-licencias-y-permisos.pdf",
+          "03-politica-trabajo-remoto.md",
+          "12-politica-licencias-y-permisos.pdf"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 324.9
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Nubetec complementa el salario hasta el 100% durante los primeros 3 días de cada incapacidad por enfermedad general, siempre y cuando la incapacidad esté emitida por el IMSS y se envíe a gente@nubetec.example en un máximo de 48 horas.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 0.75,
+            "claims_total": 4,
+            "unsupported_claims": [
+              "El complemento de salario se otorga con la condición («siempre y cuando») de que la incapacidad esté emitida por el IMSS y enviada a gente@nubetec.example en un máximo de 48 horas."
+            ]
+          }
+        },
+        {
+          "found": true,
+          "answer": "Nubetec complementa el salario hasta el 100% durante los primeros 3 días de cada incapacidad por enfermedad general, siempre que la incapacidad esté emitida por el IMSS.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Nubetec complementa el salario hasta el 100% durante los primeros 3 días de cada incapacidad por enfermedad general.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 204,
+      "category": "condicion",
+      "question": "¿Puedo tener una tarjeta corporativa?",
+      "expected_docs": [
+        "11"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "06-seguridad-de-la-informacion.md",
+          "05-apoyo-home-office.md",
+          "11-politica-gastos-y-viajes.pdf"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 321.8
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Los directores y las personas de Ventas con más de 4 viajes al año pueden solicitar una tarjeta corporativa.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Los directores y las personas de Ventas con más de 4 viajes al año pueden solicitar una tarjeta corporativa.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Pueden solicitar una tarjeta corporativa los directores y las personas de Ventas que realicen más de 4 viajes al año.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 205,
+      "category": "condicion",
+      "question": "¿Puedo volar en clase ejecutiva?",
+      "expected_docs": [
+        "11"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 341.6
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "En los vuelos nacionales y de menos de 8 horas, la categoría es clase turista. Solo se permite clase ejecutiva en vuelos internacionales de más de 8 horas.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 3,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Para vuelos nacionales e internacionales el límite general es clase turista. Solo se permite clase ejecutiva en vuelos internacionales de más de 8 horas.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Para vuelos nacionales e internacionales, el límite es en clase turista. Solo se permite clase ejecutiva en vuelos internacionales de más de 8 horas.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 206,
+      "category": "condicion",
+      "question": "¿Cuánto tiempo tengo para disfrutar mis vacaciones?",
+      "expected_docs": [
+        "02"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 322.6
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Las vacaciones deben disfrutarse dentro de los 18 meses posteriores a la fecha en que se generaron.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Las vacaciones deben disfrutarse dentro de los 18 meses posteriores a la fecha en que se generaron.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Las vacaciones deben disfrutarse dentro de los 18 meses posteriores a la fecha en que se generaron.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 207,
+      "category": "condicion",
+      "question": "¿Puedo pedir un permiso sin goce de sueldo de 2 meses?",
+      "expected_docs": [
+        "12"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "12-politica-licencias-y-permisos.pdf",
+          "12-politica-licencias-y-permisos.pdf",
+          "12-politica-licencias-y-permisos.pdf",
+          "03-politica-trabajo-remoto.md",
+          "12-politica-licencias-y-permisos.pdf"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 321.8
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "No, solo se pueden solicitar hasta 30 días naturales al año sin goce de sueldo, con aprobación del director de área y de Recursos Humanos.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Se pueden solicitar hasta 30 días naturales al año sin goce de sueldo, con aprobación del director de área y de Recursos Humanos.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "No. Se pueden solicitar hasta 30 días naturales al año sin goce de sueldo, con aprobación del director de área y de Recursos Humanos.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 0.667,
+            "claims_total": 3,
+            "unsupported_claims": [
+              "No"
+            ]
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 208,
+      "category": "condicion",
+      "question": "¿Necesito la aprobación del director para un informe de gastos de 25,000 MXN?",
+      "expected_docs": [
+        "11"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": 1,
+        "duration_ms": 322.2
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Sí. Tu líder aprueba el informe, pero si el total supera 20,000 MXN, también lo debe aprobar el director de área.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 2,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Sí, si el total del informe de gastos supera 20,000 MXN, este debe ser aprobado también por el director de área.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        },
+        {
+          "found": true,
+          "answer": "Sí, si el total del informe de gastos supera 20,000 MXN, también lo debe aprobar el director de área.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true,
+          "faithfulness": {
+            "score": 1.0,
+            "claims_total": 1,
+            "unsupported_claims": []
+          }
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    }
+  ]
+}
