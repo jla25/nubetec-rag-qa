@@ -27,6 +27,8 @@ class DocumentMetadata(DomainModel):
     valid_from: date | None = None
     valid_to: date | None = None
     replaces: str | None = None
+    owner: str | None = None
+    updated_on: date | None = None
     superseded: bool = False
 
 
