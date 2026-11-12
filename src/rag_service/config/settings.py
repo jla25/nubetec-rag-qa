@@ -38,7 +38,9 @@ class Settings(BaseSettings):
     retrieval_mode: Literal["vector", "hybrid"] = "vector"
     top_k: int = Field(default=5, ge=1, le=50)
     rrf_k: int = Field(default=60, ge=1)
-    similarity_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
+    # Provisional (phase 2.3): between off-topic questions (<= 0.552) and the lowest answerable
+    # one (0.641) measured with Gemini in phase 2.1. Calibrated on the evaluation set in phase 4.2.
+    similarity_threshold: float = Field(default=0.58, ge=0.0, le=1.0)
     include_obsolete: bool = False
 
     # Generation

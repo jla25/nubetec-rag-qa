@@ -266,7 +266,7 @@ Cambiar de modelo de embeddings cambia `EMBEDDINGS_DIM` y obliga a reindexar; ca
 | `RETRIEVAL_MODE` | `hybrid` | `vector` \| `hybrid` |
 | `TOP_K` | `5` | Calibrado en la fase 4.2 |
 | `RRF_K` | `60` | |
-| `SIMILARITY_THRESHOLD` | `0.5` | Calibrado en la fase 4.2 |
+| `SIMILARITY_THRESHOLD` | `0.58` | Provisional (fase 2.3, datos de la 2.1); calibrado en el commit 19 |
 | `INCLUDE_OBSOLETE` | `false` | |
 | `PROMPT_VERSION` | `v2` | `v1` se conserva; `v2` trata las negaciones explícitas como respuestas (fase 2.2.1) |
 | `PROMPTS_PATH` | `/app/prompts` | Carpeta `prompts/` del repositorio |

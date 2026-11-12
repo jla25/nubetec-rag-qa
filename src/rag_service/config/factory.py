@@ -1,7 +1,8 @@
 """Provider factory: the only place that decides which adapter implements each port.
 
 Adapters register their builders here as they are added (embeddings in 1.3, vector store in
-1.4, retriever in 2.1, LLM in 2.2, hybrid retrieval in 3.3). Services are assembled here too, so they only ever see ports.
+1.4, retriever in 2.1, LLM in 2.2, hybrid retrieval in 3.3). Services are assembled here too
+(ingestion in 1.5, query in 2.3), so they only ever see ports.
 """
 
 from collections.abc import Callable
@@ -21,6 +22,7 @@ from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
 from rag_service.domain.ports import LLM, Embedder, PromptRepository, Retriever, VectorStore
 from rag_service.services.ingestion import IngestionService
+from rag_service.services.query import QueryService
 
 llm_registry: ProviderRegistry[LLM] = ProviderRegistry("llm")
 llm_registry.declare_planned("ollama")
@@ -107,4 +109,16 @@ def build_ingestion_service(settings: Settings, store: VectorStore) -> Ingestion
         embedder=build_embedder(settings),
         store=store,
         docs_path=settings.docs_path,
+    )
+
+
+def build_query_service(settings: Settings, store: VectorStore) -> QueryService:
+    """Assemble the query flow from the configured adapters."""
+    return QueryService(
+        retriever=build_retriever(settings, store),
+        llm=build_llm(settings),
+        prompts=build_prompt_repository(settings),
+        prompt_version=settings.prompt_version,
+        top_k=settings.top_k,
+        similarity_threshold=settings.similarity_threshold,
     )
