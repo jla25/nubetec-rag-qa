@@ -141,10 +141,12 @@ def test_runner_repeats_and_detects_unstable_questions() -> None:
     assert [run["passed"] for run in result["runs"]] == [True, False, True]
     assert result["pass_rate"] == 0.667
     assert result["stable"] is False
-    assert result["retrieval"] == {"retrieved_docs": ["03-remoto.md"], "first_hit_rank": 1}
+    assert result["retrieval"]["retrieved_docs"] == ["03-remoto.md"]
+    assert result["retrieval"]["first_hit_rank"] == 1
     assert sleeps == [0.5, 0.5, 0.5]
     summary = report["summary"]
-    assert summary["retrieval"] == {"hit_rate_at_k": {"hits": 1, "total": 1, "rate": 1.0}, "mrr": 1.0}
+    assert summary["retrieval"]["hit_rate_at_k"] == {"hits": 1, "total": 1, "rate": 1.0}
+    assert summary["retrieval"]["mrr"] == 1.0
     assert summary["answers"]["runs_passed"] == {"hits": 2, "total": 3, "rate": 0.667}
     assert summary["answers"]["current_version"] == {"hits": 2, "total": 3, "rate": 0.667}
     assert summary["unstable_questions"] == [5]
@@ -184,3 +186,17 @@ def test_evaluation_depends_only_on_domain_and_services() -> None:
             if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith(forbidden):
                 offenders.append(f"{path.name}: {node.module}")
     assert offenders == []
+
+
+def test_runner_measures_retrieval_time_and_supports_retrieval_only() -> None:
+    ticks = iter([1.0, 1.25, 2.0, 2.5])
+    retriever = StubRetriever()
+    llm = FakeLLM([])
+    query = QueryService(RegexPrivacyGuard(), retriever, llm, Prompts(), "v2", 5, 0.58)
+    runner = EvaluationRunner(RegexPrivacyGuard(), retriever, query, top_k=5, clock=lambda: next(ticks))
+    report = runner.run([Q5, Q5.model_copy(update={"id": 6})], repeats=0)
+    assert [r["retrieval"]["duration_ms"] for r in report["questions"]] == [250.0, 500.0]
+    assert report["summary"]["retrieval"]["mean_ms"] == 375.0
+    assert report["summary"]["answers"]["runs_passed"] == {"hits": 0, "total": 0, "rate": None}
+    assert llm.prompts == []
+    assert "media 375.0 ms" in format_summary(report)

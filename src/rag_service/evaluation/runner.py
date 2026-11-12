@@ -2,13 +2,14 @@
 
 For every question:
 - Retrieval is measured once (it is deterministic): the masked question goes to the
-  retriever and the rank of the first chunk from an expected document is recorded.
+  retriever and the rank of the first chunk from an expected document is recorded, with the
+  time the retriever took (embedding call included, so network time dominates it).
 - The full flow (privacy, gate, LLM, citation checks) runs `repeats` times, because the LLM is
   not deterministic. A run passes only if every check passes. A question is stable when all
   its runs agree.
 A failing call (timeout, rate limit, invalid output) is recorded as an error in that run and
 the evaluation goes on; the summary counts errors so a run with errors is not mistaken for a
-measurement.
+measurement. With repeats=0 only retrieval is measured (no LLM calls).
 """
 
 import time
@@ -33,17 +34,21 @@ class EvaluationRunner:
         query: QueryService,
         top_k: int,
         sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.perf_counter,
     ) -> None:
         self._privacy = privacy
         self._retriever = retriever
         self._query = query
         self._top_k = top_k
         self._sleep = sleep
+        self._clock = clock
 
     def run(self, questions: Sequence[EvalQuestion], repeats: int, delay_s: float = 0.0) -> dict[str, Any]:
         results = []
         for question in questions:
+            start = self._clock()
             retrieved = self._retriever.retrieve(self._privacy.redact(question.question).text, top_k=self._top_k)
+            retrieval_ms = round((self._clock() - start) * 1000, 1)
             retrieved_docs = [chunk.chunk.doc_id for chunk in retrieved]
             runs = []
             for _ in range(repeats):
@@ -63,6 +68,7 @@ class EvaluationRunner:
                     "retrieved_docs": retrieved_docs,
                     "first_hit_rank": first_hit_rank(retrieved_docs, question.expected_docs)
                     if question.expected_docs else None,
+                    "duration_ms": retrieval_ms,
                 },
                 "runs": runs,
                 "pass_rate": round(sum(passed) / len(passed), 3) if passed else 0.0,
@@ -106,6 +112,8 @@ def summarize(results: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "retrieval": {
             "hit_rate_at_k": _ratio(sum(rank is not None for rank in ranks), len(ranks)),
             "mrr": round(sum(1 / rank for rank in ranks if rank) / len(ranks), 3) if ranks else None,
+            "mean_ms": round(sum(r["retrieval"]["duration_ms"] for r in results) / len(results), 1)
+            if results else None,
         },
         "answers": {
             "runs_passed": count(lambda r, run: True),
@@ -133,7 +141,8 @@ def format_summary(report: dict[str, Any]) -> str:
         return f"{name} {item['hits']}/{item['total']} ({rate})"
 
     lines = [
-        f"Recuperación (k={report['top_k']}): {ratio('hit rate', retrieval['hit_rate_at_k'])} · MRR {retrieval['mrr']}",
+        f"Recuperación (k={report['top_k']}): {ratio('hit rate', retrieval['hit_rate_at_k'])} · MRR {retrieval['mrr']}"
+        f" · media {retrieval['mean_ms']} ms",
         f"Respuestas ({report['repeats']} repeticiones): " + " · ".join([
             ratio("correctas", answers["runs_passed"]),
             ratio("found", answers["found_correct"]),

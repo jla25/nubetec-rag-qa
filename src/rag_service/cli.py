@@ -4,6 +4,7 @@
     python -m rag_service.cli generate "¿Cuántas semanas de paternidad me dan?"
     python -m rag_service.cli ask "¿Cuántas semanas de paternidad me dan?" --url http://api:8000
     python -m rag_service.cli eval --label baseline-vector-v2
+    python -m rag_service.cli eval --label retrieval-hybrid --retrieval-mode hybrid --repeats 0
 
 `retrieve` shows what the configured retriever returns for a question, with scores and the
 relevance gate decision. `generate` also builds the versioned prompt and calls the configured
@@ -136,7 +137,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ask.add_argument("--url", default="http://api:8000")
     evaluate = commands.add_parser("eval", help="run the evaluation set and save the report")
     evaluate.add_argument("--label", required=True, help="report name: eval/results/<label>.json")
-    evaluate.add_argument("--repeats", type=int, default=3)
+    evaluate.add_argument("--repeats", type=int, default=3, help="0 measures retrieval only (no LLM calls)")
     evaluate.add_argument("--delay-s", type=float, default=0.0, help="pause between runs (rate limits)")
     evaluate.add_argument("--prompt-version", default=None)
     evaluate.add_argument("--retrieval-mode", choices=["vector", "hybrid"], default=None)

@@ -2,7 +2,7 @@
 
 Obsolete documents are excluded by the store unless INCLUDE_OBSOLETE is true. The cosine
 similarity is copied to `fused_score` so every retriever exposes one comparable ranking score
-(the hybrid retriever of phase 3.3 will fill it with its fused score instead).
+(the hybrid retriever fills it with its RRF score instead).
 """
 
 from rag_service.domain.models import RetrievedChunk

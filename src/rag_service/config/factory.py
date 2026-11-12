@@ -16,6 +16,7 @@ from rag_service.adapters.loaders.markdown import MarkdownLoader
 from rag_service.adapters.loaders.pdf import PdfLoader
 from rag_service.adapters.privacy.regex_guard import NoopPrivacyGuard, RegexPrivacyGuard
 from rag_service.adapters.prompts.file_repository import FilePromptRepository
+from rag_service.adapters.retrieval.hybrid import HybridRetriever
 from rag_service.adapters.retrieval.vector import VectorRetriever
 from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
@@ -68,7 +69,12 @@ retriever_registry.register(
     "vector",
     lambda settings: lambda store: VectorRetriever(build_embedder(settings), store, settings.include_obsolete),
 )
-retriever_registry.declare_planned("hybrid")
+retriever_registry.register(
+    "hybrid",
+    lambda settings: lambda store: HybridRetriever(
+        build_embedder(settings), store, settings.include_obsolete, settings.rrf_k
+    ),
+)
 
 
 def build_llm(settings: Settings) -> LLM:

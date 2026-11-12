@@ -3,11 +3,11 @@ from collections.abc import Sequence
 import pytest
 
 from rag_service.adapters.embeddings.fake import FakeEmbedder
+from rag_service.adapters.retrieval.hybrid import HybridRetriever
 from rag_service.adapters.retrieval.vector import VectorRetriever
 from rag_service.cli import format_results
 from rag_service.config.factory import build_retriever
 from rag_service.config.settings import Settings
-from rag_service.domain.errors import ConfigurationError
 from rag_service.domain.models import Chunk, DocumentStatus, RetrievedChunk
 from rag_service.domain.ports import Retriever
 from rag_service.services.relevance import best_similarity, passes_relevance_gate
@@ -69,9 +69,10 @@ def test_factory_builds_vector_retriever_by_default() -> None:
     assert isinstance(retriever, Retriever)
 
 
-def test_hybrid_mode_is_planned_but_not_available_yet() -> None:
-    with pytest.raises(ConfigurationError, match="planned but not implemented"):
-        build_retriever(Settings(retrieval_mode="hybrid"), RecordingStore([]))  # type: ignore[arg-type]
+def test_factory_builds_hybrid_retriever_when_configured() -> None:
+    retriever = build_retriever(Settings(retrieval_mode="hybrid"), RecordingStore([]))  # type: ignore[arg-type]
+    assert isinstance(retriever, HybridRetriever)
+    assert isinstance(retriever, Retriever)
 
 
 def test_cli_report_shows_scores_status_and_gate() -> None:
