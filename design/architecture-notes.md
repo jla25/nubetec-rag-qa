@@ -135,3 +135,30 @@ evidencia en el repositorio.
   queda `v2` y la limitación se documenta.
 - Evidencia: `eval/results/faithfulness-vector-v3.json`, `lexical-faithfulness-vector-v3.json`,
   `conditions-faithfulness-vector-v2.json` y `conditions-faithfulness-vector-v3.json`.
+- Resultados (3 repeticiones, juez `gemini-3.8-flash`):
+
+  | | `answer_v2` | `answer_v3` |
+  |---|---|---|
+  | Respuestas correctas (principal · léxico · apartado) | 45/45 · 27/27 · 24/24 | 45/45 · 27/27 · 24/24 |
+  | Fidelidad, principal | 0.948 | 0.967 |
+  | Fidelidad, léxico | 0.969 | 0.975 |
+  | Fidelidad, apartado | 0.917 | 0.934 |
+
+- Decisión (fase 3.6.1): se cumplen las tres condiciones, así que `answer_v3` pasa a ser
+  `PROMPT_VERSION` por defecto. La mejora es pequeña (unas dos centésimas con 3 repeticiones).
+- La pregunta 1 sigue fallando con `gemini-3.5-flash-lite` (2 de 3): la respuesta añade la
+  condición correcta sin quitar "en el primer año tienes 12 días". La pregunta 4 mejora (1 de 3
+  sin la causa inventada).
+- Comprobación puntual: con `LLM_MODEL=gemini-3.8-flash`, el mismo prompt `v3` y el mismo
+  fragmento, la pregunta 1 sale correcta 3 de 3 ("al cumplir el primer año corresponden 12 días;
+  durante el primer año se pueden adelantar hasta 5"). El límite es la capacidad del modelo de
+  respuesta. No se cambia por defecto (decisión de la persona): falta una evaluación completa con
+  latencia y coste, y el juez tendría que subir a un modelo superior para no evaluarse a sí mismo.
+- El juez se equivoca en los dos sentidos: dejó pasar una respuesta de la pregunta 1 con el mismo
+  error y, en el apartado, rechaza afirmaciones razonables (201 "solo si…", 203 "siempre y
+  cuando…", 207 "No"). Sus veredictos quedan en los informes para auditarlos.
+
+## 3.6.1 — `answer_v3` por defecto y documentación
+
+- `PROMPT_VERSION=v3` en `Settings`, `.env.example` y el SPEC. `ARCHITECTURE.md` y el README
+  recogen las cifras de `v3`, el hallazgo de la pregunta 1 y los límites del juez.

@@ -210,7 +210,7 @@ def test_snippet_drops_context_lines_and_is_cut() -> None:
 
 
 def test_factory_builds_the_query_service(tmp_path: Path) -> None:
-    (tmp_path / "answer_v2.md").write_text(TEMPLATE, encoding="utf-8")
+    (tmp_path / f"answer_{Settings().prompt_version}.md").write_text(TEMPLATE, encoding="utf-8")
     query = build_query_service(Settings(prompts_path=tmp_path), store=object())  # type: ignore[arg-type]
     assert isinstance(query, QueryService)
 
