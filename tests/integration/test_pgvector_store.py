@@ -106,6 +106,19 @@ def test_search_text_matches_spanish_word_forms(store: PgVectorStore, dimension:
     assert results[0].text_rank == 1
 
 
+def test_search_text_does_not_stem_twice(store: PgVectorStore, dimension: int) -> None:
+    # 'semanas' is stored as 'seman'; stemming the query lexeme again would give 'sem' and miss.
+    chunks = [make_chunk("a.md", 0, "Paternidad: 4 semanas"), make_chunk("a.md", 1, "¿Cuánto es el aguinaldo?")]
+    store.upsert_document(make_document("a.md"), chunks, [axis(dimension, 0), axis(dimension, 1)])
+    results = store.search_text("¿Cuántas semanas de paternidad me dan?", top_k=5, include_obsolete=False)
+    assert results[0].chunk.chunk_id == "a.md#0"
+
+
+def test_question_with_only_stop_words_matches_nothing(store: PgVectorStore, dimension: int) -> None:
+    store.upsert_document(make_document("a.md"), [make_chunk("a.md", 0, "de la que el")], [axis(dimension, 0)])
+    assert store.search_text("¿de la que?", top_k=5, include_obsolete=False) == []
+
+
 def test_search_text_returns_nothing_for_unrelated_words(store: PgVectorStore, dimension: int) -> None:
     store.upsert_document(make_document("a.md"), [make_chunk("a.md", 0, "vacaciones")], [axis(dimension, 0)])
     assert store.search_text("hospedaje internacional", top_k=5, include_obsolete=False) == []

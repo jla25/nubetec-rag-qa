@@ -12,6 +12,7 @@ Decisions:
   result. An HNSW index is the step to take when the corpus grows.
 - Text search turns the question into an OR of its Spanish lexemes, so a natural-language
   question matches chunks that share some of its important words (stop words are dropped).
+  A question made only of stop words matches nothing.
 - Replacing a document's chunks happens in one transaction: a reader never sees it half-updated.
 - One short-lived connection per operation. A connection pool is the step to take under load.
 """
@@ -32,8 +33,14 @@ _SELECT_CHUNK = """
            d.title AS doc_title, d.status AS doc_status
 """
 
+# The question is reduced to its Spanish lexemes (stemmed, without stop words) and they are
+# joined with OR. The lexemes are already stemmed, so they go through the 'simple' configuration:
+# stemming them a second time with 'spanish' would turn 'seman' (semanas) into 'sem' and miss.
 _TEXT_QUERY = """
-    to_tsquery('spanish', array_to_string(tsvector_to_array(to_tsvector('spanish', %(query)s)), ' | '))
+    to_tsquery('simple', (
+        SELECT string_agg(quote_literal(lexeme), ' | ')
+        FROM unnest(tsvector_to_array(to_tsvector('spanish', %(query)s))) AS lexeme
+    ))
 """
 
 
