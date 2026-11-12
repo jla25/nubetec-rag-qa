@@ -100,4 +100,18 @@ evidencia en el repositorio.
 - La fidelidad se informa aparte y no cambia si una ejecución "pasa", para que los informes
   sigan siendo comparables con los anteriores.
 - Evidencia: `eval/results/faithfulness-vector-v2.json` y `lexical-faithfulness-vector-v2.json`.
-  Resultados: se añaden en la fase siguiente con las cifras.
+- Resultados: fidelidad media 0.948 en el conjunto principal (39 respuestas juzgadas) y 0.969 en
+  el léxico (27). Afirmaciones no respaldadas en las preguntas 1, 4 y 101.
+  - Pregunta 4, en las 3 ejecuciones: relación causal inventada ("es confidencial porque es
+    privada y no cotiza"), redactada cada vez de otra forma. El juez la detecta siempre.
+  - Pregunta 1, en 2 de 3: "durante el primer año tienes 12 días". El documento dice que los 12
+    días se generan al cumplir el año y que antes solo se pueden adelantar 5. La comprobación de
+    subcadenas la daba por buena porque contiene "12 días": el juez encuentra lo que ella no ve.
+- No se corrige el prompt antes de la entrega: ajustarlo a las mismas preguntas con las que se
+  mide sería sobreajustar. Queda como primer experimento (`answer_v3`), medido también con
+  preguntas nuevas.
+
+## 3.5 — Documentación
+
+- `ARCHITECTURE.md` reúne estas notas con los diagramas y las respuestas de escalado. Este
+  archivo se conserva como registro cronológico de lo medido.
