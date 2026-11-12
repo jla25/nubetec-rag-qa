@@ -2,8 +2,8 @@
 
 Every log line is one JSON object: timestamp, level, logger, message and the structured
 fields the code attached with `extra={"fields": {...}}`. Only the "rag_service" logger is
-configured, so uvicorn keeps its own format. Questions are never logged in clear: until the
-privacy guard exists (phase 3.1) only their length is recorded.
+configured, so uvicorn keeps its own format. Questions are only logged after the privacy
+guard has masked them; with the guard disabled, only their length is recorded.
 """
 
 import json

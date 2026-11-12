@@ -1,7 +1,7 @@
 """Provider factory: the only place that decides which adapter implements each port.
 
 Adapters register their builders here as they are added (embeddings in 1.3, vector store in
-1.4, retriever in 2.1, LLM in 2.2, hybrid retrieval in 3.3). Services are assembled here too
+1.4, retriever in 2.1, LLM in 2.2, privacy guard in 3.1, hybrid retrieval in 3.3). Services are assembled here too
 (ingestion in 1.5, query in 2.3), so they only ever see ports.
 """
 
@@ -14,13 +14,14 @@ from rag_service.adapters.llm.fake import FakeLLM
 from rag_service.adapters.llm.gemini import GeminiLLM
 from rag_service.adapters.loaders.markdown import MarkdownLoader
 from rag_service.adapters.loaders.pdf import PdfLoader
+from rag_service.adapters.privacy.regex_guard import NoopPrivacyGuard, RegexPrivacyGuard
 from rag_service.adapters.prompts.file_repository import FilePromptRepository
 from rag_service.adapters.retrieval.vector import VectorRetriever
 from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
-from rag_service.domain.ports import LLM, Embedder, PromptRepository, Retriever, VectorStore
+from rag_service.domain.ports import LLM, Embedder, PrivacyGuard, PromptRepository, Retriever, VectorStore
 from rag_service.services.ingestion import IngestionService
 from rag_service.services.query import QueryService
 
@@ -90,6 +91,11 @@ def build_prompt_repository(settings: Settings) -> PromptRepository:
     return FilePromptRepository(settings.prompts_path)
 
 
+def build_privacy_guard(settings: Settings) -> PrivacyGuard:
+    """Regex guard unless PRIVACY_GUARD_ENABLED=false (only for experiments)."""
+    return RegexPrivacyGuard() if settings.privacy_guard_enabled else NoopPrivacyGuard()
+
+
 def build_vector_store(settings: Settings) -> VectorStore:
     """Build the vector store and make sure its schema exists.
 
@@ -115,10 +121,12 @@ def build_ingestion_service(settings: Settings, store: VectorStore) -> Ingestion
 def build_query_service(settings: Settings, store: VectorStore) -> QueryService:
     """Assemble the query flow from the configured adapters."""
     return QueryService(
+        privacy=build_privacy_guard(settings),
         retriever=build_retriever(settings, store),
         llm=build_llm(settings),
         prompts=build_prompt_repository(settings),
         prompt_version=settings.prompt_version,
         top_k=settings.top_k,
         similarity_threshold=settings.similarity_threshold,
+        log_question=settings.privacy_guard_enabled,
     )

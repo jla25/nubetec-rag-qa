@@ -1,13 +1,14 @@
 """Query service: question in, cited answer out.
 
 Steps, each logged as one JSON line with the same request_id:
+0. privacy   - personal data in the question is masked (e.g. "[RFC]"). Everything after this
+               step, logs included, only ever sees the masked question.
 1. retrieve  - the configured retriever embeds the question and returns the top_k chunks
                (embedding and search happen inside the retriever, so they share one step).
 2. gate      - if no chunk reaches SIMILARITY_THRESHOLD, answer "not found" WITHOUT calling the LLM.
 3. llm       - versioned prompt + chunks -> structured output {found, answer, cited_chunk_ids}.
 4. validate  - citations must belong to the retrieved chunks; any other id is discarded. With no
                valid citation the answer is "not found": an uncited answer is never returned.
-Privacy masking (phase 3.1) will run before step 1 and log its own "privacy" step.
 
 Errors are not caught here: ProviderError (timeouts, unavailable services) and
 InvalidLLMOutputError reach the API, which turns them into 503 and 502. They are logged with
@@ -23,7 +24,7 @@ from typing import Any
 
 from rag_service.domain.errors import RagServiceError
 from rag_service.domain.models import Answer, LLMAnswer, RetrievedChunk, Source
-from rag_service.domain.ports import LLM, PromptRepository, Retriever
+from rag_service.domain.ports import LLM, PrivacyGuard, PromptRepository, Retriever
 from rag_service.services.prompting import build_answer_prompt
 from rag_service.services.relevance import best_similarity, passes_relevance_gate
 
@@ -71,15 +72,18 @@ class QueryService:
 
     def __init__(
         self,
+        privacy: PrivacyGuard,
         retriever: Retriever,
         llm: LLM,
         prompts: PromptRepository,
         prompt_version: str,
         top_k: int,
         similarity_threshold: float,
+        log_question: bool = True,
         clock: Callable[[], float] = time.perf_counter,
         new_request_id: Callable[[], str] = lambda: uuid.uuid4().hex,
     ) -> None:
+        self._privacy = privacy
         self._retriever = retriever
         self._llm = llm
         self._prompt_version = prompt_version
@@ -87,13 +91,23 @@ class QueryService:
         self._template = prompts.get("answer", prompt_version)
         self._top_k = top_k
         self._threshold = similarity_threshold
+        # The question is logged only when it is masked: with the guard disabled, only its length.
+        self._log_question = log_question
         self._clock = clock
         self._new_request_id = new_request_id
 
     def ask(self, question: str) -> Answer:
         request_id = self._new_request_id()
 
-        with self._step(request_id, "retrieve", question_chars=len(question), top_k=self._top_k) as log:
+        with self._step(request_id, "privacy", question_chars=len(question)) as log:
+            masked = self._privacy.redact(question)
+            question = masked.text
+            log["redactions"] = masked.redactions
+            if self._log_question:
+                log["question"] = question
+        redactions = masked.redactions
+
+        with self._step(request_id, "retrieve", top_k=self._top_k) as log:
             chunks = self._retriever.retrieve(question, top_k=self._top_k)
             log["chunks"] = [_chunk_log(chunk) for chunk in chunks]
 
@@ -104,7 +118,7 @@ class QueryService:
             if not passed:
                 log["found"] = False
         if not passed:
-            return Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER)
+            return Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER, redactions=redactions)
 
         with self._step(request_id, "llm", prompt_version=self._prompt_version) as log:
             prompt = build_answer_prompt(self._template, question, chunks)
@@ -116,7 +130,7 @@ class QueryService:
             found = reply.found and bool(valid)
             log.update(valid_citations=valid, discarded_citations=discarded, found=found)
         if not found:
-            return Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER)
+            return Answer(request_id=request_id, found=False, answer=NOT_FOUND_ANSWER, redactions=redactions)
 
         by_id = {chunk.chunk.chunk_id: chunk for chunk in chunks}
         return Answer(
@@ -124,6 +138,7 @@ class QueryService:
             found=True,
             answer=reply.answer,
             sources=[to_source(by_id[chunk_id]) for chunk_id in valid],
+            redactions=redactions,
         )
 
     @contextmanager

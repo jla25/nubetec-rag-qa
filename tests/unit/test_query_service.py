@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from rag_service.adapters.llm.fake import FakeLLM
+from rag_service.adapters.privacy.regex_guard import NoopPrivacyGuard, RegexPrivacyGuard
 from rag_service.config.factory import build_query_service
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError, InvalidLLMOutputError, ProviderTimeoutError
@@ -45,14 +46,16 @@ class DictPrompts:
 
 
 def service(chunks: list[RetrievedChunk], llm: FakeLLM, threshold: float = 0.58,
-            retriever: StubRetriever | None = None) -> QueryService:
+            retriever: StubRetriever | None = None, log_question: bool = True) -> QueryService:
     return QueryService(
+        privacy=RegexPrivacyGuard() if log_question else NoopPrivacyGuard(),
         retriever=retriever or StubRetriever(chunks),
         llm=llm,
         prompts=DictPrompts({("answer", "v2"): TEMPLATE}),
         prompt_version="v2",
         top_k=5,
         similarity_threshold=threshold,
+        log_question=log_question,
         new_request_id=lambda: "req-1",
     )
 
@@ -135,12 +138,12 @@ def test_retriever_errors_propagate() -> None:
 
 def test_missing_prompt_fails_when_the_service_is_built() -> None:
     with pytest.raises(ConfigurationError, match="Prompt not found"):
-        QueryService(StubRetriever([]), FakeLLM([]), DictPrompts({}), "v9", 5, 0.58)
+        QueryService(NoopPrivacyGuard(), StubRetriever([]), FakeLLM([]), DictPrompts({}), "v9", 5, 0.58)
 
 
 def test_uses_top_k_and_a_new_request_id_per_question() -> None:
     retriever = StubRetriever(CHUNKS)
-    query = QueryService(retriever, FakeLLM(), DictPrompts({("answer", "v2"): TEMPLATE}), "v2", 1, 0.58)
+    query = QueryService(NoopPrivacyGuard(), retriever, FakeLLM(), DictPrompts({("answer", "v2"): TEMPLATE}), "v2", 1, 0.58)
     first, second = query.ask("a"), query.ask("b")
     assert retriever.calls == [("a", 1), ("b", 1)]
     assert first.request_id != second.request_id
@@ -151,15 +154,19 @@ def step_logs(caplog: pytest.LogCaptureFixture) -> list[dict]:
     return [r.fields for r in caplog.records if r.name == "rag_service.query"]
 
 
-def test_logs_one_line_per_step_without_the_question(caplog: pytest.LogCaptureFixture) -> None:
+def test_logs_one_line_per_step_with_the_masked_question(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO, logger="rag_service.query")
     llm = FakeLLM([{"found": True, "answer": "x", "cited_chunk_ids": ["12.pdf#0", "99.md#0"]}])
-    service(CHUNKS, llm).ask("Mi pregunta secreta")
+    service(CHUNKS, llm).ask("Mi RFC es GODE561231GR8")
     logs = step_logs(caplog)
-    assert [log["step"] for log in logs] == ["retrieve", "gate", "llm", "validate"]
+    assert [log["step"] for log in logs] == ["privacy", "retrieve", "gate", "llm", "validate"]
     assert {log["request_id"] for log in logs} == {"req-1"}
     assert all(isinstance(log["duration_ms"], float) for log in logs)
-    assert logs[0]["question_chars"] == len("Mi pregunta secreta")
+    assert logs[0]["question"] == "Mi RFC es [RFC]"
+    assert logs[0]["redactions"] == ["RFC"]
+    assert logs[0]["question_chars"] == len("Mi RFC es GODE561231GR8")
+    assert "GODE561231GR8" not in caplog.text
+    logs = logs[1:]
     assert logs[0]["chunks"][0] == {"chunk_id": "12.pdf#0", "doc_id": "12.pdf", "vector_score": 0.7,
                                     "text_rank": None, "fused_score": 0.7}
     assert logs[1]["passed"] is True and logs[1]["best_similarity"] == 0.70
@@ -167,15 +174,14 @@ def test_logs_one_line_per_step_without_the_question(caplog: pytest.LogCaptureFi
     assert logs[3]["valid_citations"] == ["12.pdf#0"]
     assert logs[3]["discarded_citations"] == ["99.md#0"]
     assert logs[3]["found"] is True
-    assert "secreta" not in caplog.text
 
 
 def test_gate_logs_stop_before_the_llm(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO, logger="rag_service.query")
     service([retrieved("01.md#0", 0.5)], FakeLLM([])).ask("q")
     logs = step_logs(caplog)
-    assert [log["step"] for log in logs] == ["retrieve", "gate"]
-    assert logs[1]["passed"] is False and logs[1]["found"] is False
+    assert [log["step"] for log in logs] == ["privacy", "retrieve", "gate"]
+    assert logs[2]["passed"] is False and logs[2]["found"] is False
 
 
 def test_failed_step_is_logged_as_error(caplog: pytest.LogCaptureFixture) -> None:
@@ -211,3 +217,27 @@ def test_factory_builds_the_query_service(tmp_path: Path) -> None:
 
 def test_default_threshold_is_the_provisional_one() -> None:
     assert Settings().similarity_threshold == 0.58
+
+
+def test_personal_data_is_masked_before_retrieval_and_llm() -> None:
+    retriever = StubRetriever(CHUNKS)
+    llm = FakeLLM([{"found": True, "answer": "Los días 15 y último.", "cited_chunk_ids": ["07.md#3"]}])
+    answer = service(CHUNKS, llm, retriever=retriever).ask("Mi RFC es GODE561231GR8, ¿cuándo me pagan?")
+    assert retriever.calls == [("Mi RFC es [RFC], ¿cuándo me pagan?", 5)]
+    assert "GODE561231GR8" not in llm.prompts[0]
+    assert "Mi RFC es [RFC], ¿cuándo me pagan?" in llm.prompts[0]
+    assert answer.redactions == ["RFC"]
+
+
+def test_redactions_are_reported_when_the_gate_stops() -> None:
+    answer = service([retrieved("01.md#0", 0.1)], FakeLLM([])).ask("correo ana@ejemplo.com")
+    assert (answer.found, answer.redactions) == (False, ["EMAIL"])
+
+
+def test_disabled_guard_logs_only_the_length(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO, logger="rag_service.query")
+    service([retrieved("01.md#0", 0.1)], FakeLLM([]), log_question=False).ask("Mi RFC es GODE561231GR8")
+    privacy_log = step_logs(caplog)[0]
+    assert privacy_log["redactions"] == []
+    assert "question" not in privacy_log
+    assert "GODE561231GR8" not in caplog.text

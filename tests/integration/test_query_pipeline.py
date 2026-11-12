@@ -13,6 +13,7 @@ from rag_service.adapters.embeddings.fake import FakeEmbedder
 from rag_service.adapters.llm.fake import FakeLLM
 from rag_service.adapters.loaders.markdown import MarkdownLoader
 from rag_service.adapters.loaders.pdf import PdfLoader
+from rag_service.adapters.privacy.regex_guard import RegexPrivacyGuard
 from rag_service.adapters.prompts.file_repository import FilePromptRepository
 from rag_service.adapters.retrieval.vector import VectorRetriever
 from rag_service.adapters.vectorstore.pgvector import PgVectorStore
@@ -29,6 +30,7 @@ def query_service(store: PgVectorStore, llm: FakeLLM, threshold: float) -> Query
     embedder = FakeEmbedder(dimension=8)
     IngestionService([MarkdownLoader(), PdfLoader()], SectionChunker(500, 50), embedder, store, ROOT / "docs").run()
     return QueryService(
+        privacy=RegexPrivacyGuard(),
         retriever=VectorRetriever(embedder, store, include_obsolete=False),
         llm=llm,
         prompts=FilePromptRepository(ROOT / "prompts"),
@@ -54,3 +56,10 @@ def test_high_threshold_never_calls_the_llm(store: PgVectorStore) -> None:
     answer = query_service(store, llm, threshold=0.99).ask("¿Cuál es el horario del comedor?")
     assert (answer.found, answer.answer, answer.sources) == (False, NOT_FOUND_ANSWER, [])
     assert llm.prompts == []
+
+
+def test_question_with_rfc_is_masked_end_to_end(store: PgVectorStore) -> None:
+    llm = FakeLLM()
+    answer = query_service(store, llm, threshold=0.0).ask("Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?")
+    assert answer.redactions == ["RFC"]
+    assert "GODE561231GR8" not in llm.prompts[0]

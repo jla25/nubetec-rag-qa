@@ -188,7 +188,7 @@ La respuesta de `/ask` indica qué tipos se enmascararon (`redactions`), nunca l
 | Pregunta vacía o demasiado larga | HTTP 422 (validación Pydantic). |
 
 ### 6.9 Observabilidad
-Log JSON por paso con: `request_id`, `step` (`privacy`, `embed`, `retrieve`, `gate`, `llm`, `validate`), `duration_ms`, `chunks` (`chunk_id`, `doc_id`, puntuación vectorial, rango de texto, puntuación RRF), `found`, `redactions`. La pregunta se registra ya enmascarada.
+Log JSON por paso con: `request_id`, `step` (`privacy`, `retrieve` —incluye el embedding—, `gate`, `llm`, `validate`), `duration_ms`, `chunks` (`chunk_id`, `doc_id`, puntuación vectorial, rango de texto, puntuación RRF), `found`, `redactions`. La pregunta se registra ya enmascarada.
 
 ## 7. Modelo de datos (Postgres + pgvector)
 

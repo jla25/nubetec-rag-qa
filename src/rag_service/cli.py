@@ -9,7 +9,8 @@ relevance gate decision. `generate` also builds the versioned prompt and calls t
 LLM, printing its structured output. `generate` ALWAYS calls the LLM, even when the gate would
 stop the question: it is a lab tool to see how the model behaves in isolation. The real flow,
 with the gate, citation checks and logs, is the query service (phase 2.3). Both use the same
-settings as the API and read the service database. `ask` goes through HTTP: it posts each
+settings as the API and read the service database. Like /ask, they mask personal data in the
+question before embedding it or sending it to the LLM, and print the masked question. `ask` goes through HTTP: it posts each
 question to POST /ask of a running API and prints the JSON response, as a client would see it.
 """
 
@@ -20,7 +21,13 @@ from collections.abc import Sequence
 
 import httpx
 
-from rag_service.config.factory import build_llm, build_prompt_repository, build_retriever, build_vector_store
+from rag_service.config.factory import (
+    build_llm,
+    build_privacy_guard,
+    build_prompt_repository,
+    build_retriever,
+    build_vector_store,
+)
 from rag_service.config.settings import load_settings
 from rag_service.domain.models import LLMAnswer, RetrievedChunk
 from rag_service.services.prompting import build_answer_prompt
@@ -82,11 +89,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return ask_over_http(args.url, args.question)
 
     settings = load_settings()
+    privacy = build_privacy_guard(settings)
     retriever = build_retriever(settings, build_vector_store(settings))
     if args.command == "generate":
         llm = build_llm(settings)
         template = build_prompt_repository(settings).get("answer", settings.prompt_version)
-    for question in args.question:
+    for raw_question in args.question:
+        masked = privacy.redact(raw_question)
+        question = masked.text
+        if masked.redactions:
+            print(f"Enmascarado: {', '.join(masked.redactions)}")
         results = retriever.retrieve(question, top_k=args.top_k or settings.top_k)
         print(format_results(question, results, settings.similarity_threshold))
         if args.command == "generate":

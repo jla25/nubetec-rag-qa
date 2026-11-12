@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from rag_service.adapters.llm.fake import FakeLLM
+from rag_service.adapters.privacy.regex_guard import RegexPrivacyGuard
 from rag_service.api.app import app
 from rag_service.api.dependencies import get_query_service
 from rag_service.cli import ask_over_http
@@ -24,7 +25,7 @@ class Prompts:
 
 
 def client_with(llm: FakeLLM) -> TestClient:
-    query = QueryService(OneChunkRetriever(), llm, Prompts(), "v2", top_k=5, similarity_threshold=0.58)
+    query = QueryService(RegexPrivacyGuard(), OneChunkRetriever(), llm, Prompts(), "v2", top_k=5, similarity_threshold=0.58)
     app.dependency_overrides[get_query_service] = lambda: query
     return TestClient(app)
 
@@ -80,3 +81,12 @@ def test_cli_ask_prints_the_http_response(capsys: pytest.CaptureFixture[str]) ->
     assert exit_code == 1  # the blank question gets 422
     assert "HTTP 200" in out and "HTTP 422" in out
     assert '"answer": "12 días."' in out
+
+
+def test_ask_reports_redactions_but_never_the_values() -> None:
+    llm = FakeLLM([{"found": True, "answer": "Los días 15 y último de cada mes.", "cited_chunk_ids": ["02.md#1"]}])
+    response = client_with(llm).post("/ask", json={"question": "Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?"})
+    assert response.status_code == 200
+    assert response.json()["redactions"] == ["RFC"]
+    assert "GODE561231GR8" not in response.text
+    assert "GODE561231GR8" not in llm.prompts[0]
