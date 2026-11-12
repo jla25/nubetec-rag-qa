@@ -1,4 +1,7 @@
-"""Evaluation set: questions with verifiable expectations (eval/questions.json).
+"""Evaluation sets: questions with verifiable expectations.
+
+eval/questions.json is the main set (SPEC section 11). eval/questions_lexical.json (phase 3.2.1)
+probes exact tokens (codes, acronyms) to compare vector and hybrid retrieval.
 
 Expectations are deliberately simple so anyone can check them by eye:
 - expected_docs: document number prefixes ("02" matches "02-politica-vacaciones.md"). Retrieval
@@ -23,7 +26,7 @@ class EvalQuestion(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     id: int
-    category: Literal["nominal", "limite", "trampa"]
+    category: Literal["nominal", "limite", "trampa", "lexico"]
     question: str = Field(min_length=1)
     expected_docs: list[str] = Field(default_factory=list)
     expected_found: bool

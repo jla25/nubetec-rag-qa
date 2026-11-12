@@ -1,0 +1,33 @@
+{
+  "description": "Lexical retrieval set (phase 3.2.1). The main set is saturated (hit rate 13/13, MRR 1.0 with vector search), so it cannot tell vector and hybrid search apart. These questions hinge on exact tokens that embeddings tend to blur and full-text search matches literally: policy codes, acronyms, product terms. Written before measuring hybrid search. Same format and rules as questions.json.",
+  "questions": [
+    {"id": 101, "category": "lexico", "question": "¿De qué trata la RH-POL-007?",
+     "expected_docs": ["08"], "expected_found": true,
+     "expected_content": [["capacitación", "capacitacion", "desarrollo"]]},
+    {"id": 102, "category": "lexico", "question": "¿Qué es un SEV3?",
+     "expected_docs": ["10"], "expected_found": true,
+     "expected_content": [["menor", "alternativa"]]},
+    {"id": 103, "category": "lexico", "question": "¿En cuánto tiempo hay que hacer el postmortem de un SEV2?",
+     "expected_docs": ["10"], "expected_found": true,
+     "expected_content": [["5 días", "5 dias", "cinco días", "cinco dias"]]},
+    {"id": 104, "category": "lexico", "question": "¿Puedo usar una memoria USB en mi equipo?",
+     "expected_docs": ["06"], "expected_found": true,
+     "expected_content": [["bloquead"]]},
+    {"id": 105, "category": "lexico", "question": "¿Dónde descargo mis CFDI de nómina?",
+     "expected_docs": ["07"], "expected_found": true,
+     "expected_content": [["mis recibos", "gente"]]},
+    {"id": 106, "category": "lexico", "question": "¿Quién es la CFO?",
+     "expected_docs": ["01"], "expected_found": true,
+     "expected_content": [["patricia"]]},
+    {"id": 107, "category": "lexico", "question": "Según la RH-POL-011, ¿cuántos días de oficina tiene Ingeniería?",
+     "expected_docs": ["03"], "expected_found": true, "current_version": true,
+     "expected_content": [["1 día", "1 dia", "un día", "un dia", "miércoles", "miercoles"]],
+     "forbidden_content": ["3 días por semana", "lunes, martes y jueves"], "forbidden_docs": ["04"]},
+    {"id": 108, "category": "lexico", "question": "¿Qué regula el ING-PRO-003?",
+     "expected_docs": ["10"], "expected_found": true,
+     "expected_content": [["incidente"]]},
+    {"id": 109, "category": "lexico", "question": "¿Qué es el buddy?",
+     "expected_docs": ["13"], "expected_found": true,
+     "expected_content": [["otro equipo", "acompaña", "acompana", "3 meses", "tres meses"]]}
+  ]
+}

@@ -31,6 +31,15 @@ def test_evaluation_set_matches_the_spec() -> None:
         assert all(group for group in q.expected_content)
 
 
+def test_lexical_set_is_separate_and_answerable() -> None:
+    questions = load_questions(QUESTIONS_FILE.with_name("questions_lexical.json"))
+    assert [q.id for q in questions] == list(range(101, 110))
+    assert {q.category for q in questions} == {"lexico"}
+    assert all(q.expected_found and q.expected_docs and q.expected_content for q in questions)
+    main_ids = {q.id for q in load_questions(QUESTIONS_FILE)}
+    assert main_ids.isdisjoint(q.id for q in questions)
+
+
 def test_duplicated_ids_are_rejected(tmp_path: Path) -> None:
     item = {"id": 1, "category": "nominal", "question": "q", "expected_found": False}
     path = tmp_path / "q.json"

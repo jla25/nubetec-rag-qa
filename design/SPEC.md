@@ -329,6 +329,8 @@ Criterios verificables: documento esperado entre los `k` primeros; `found` esper
 
 Métricas: hit rate@k y MRR (recuperación); tasa de abstención correcta (13, 14); uso de la versión vigente (3, 5, 6); fidelidad a las fuentes con `LLMJudge` (prompt versionado `judge_v1.md`, puntuación 0–1 por respuesta). Ragas descartado: muchas dependencias, cambios frecuentes entre versiones y menos defendible línea a línea.
 
+Conjunto léxico (fase 3.2.1): con búsqueda vectorial el conjunto principal quedó en el techo (hit rate 13/13, MRR 1.0) y no puede distinguir vectorial de híbrida. `eval/questions_lexical.json` añade 9 preguntas que dependen de tokens exactos (códigos de política, siglas, términos poco comunes). Se escribió y midió con búsqueda vectorial antes de implementar la híbrida.
+
 ## 12. Decisiones y alternativas descartadas
 
 | Decisión | Elegida | Descartadas y por qué |
