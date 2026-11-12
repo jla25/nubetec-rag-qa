@@ -9,6 +9,8 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.4",
     "pymupdf>=1.24,<2",
+    "google-genai>=3.2,<4",
+    "httpx>=0.27",
 ]
 
 [dependency-groups]

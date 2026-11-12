@@ -3,8 +3,11 @@
 Adapters register their builders here in later phases (embeddings in 1.3, LLM in 2.2).
 """
 
+from rag_service.adapters.embeddings.fake import FakeEmbedder
+from rag_service.adapters.embeddings.gemini import GeminiEmbedder
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
+from rag_service.domain.errors import ConfigurationError
 from rag_service.domain.ports import LLM, Embedder
 
 llm_registry: ProviderRegistry[LLM] = ProviderRegistry("llm")
@@ -12,6 +15,22 @@ llm_registry.declare_planned("ollama")
 
 embeddings_registry: ProviderRegistry[Embedder] = ProviderRegistry("embeddings")
 embeddings_registry.declare_planned("ollama")
+
+
+def _build_gemini_embedder(settings: Settings) -> Embedder:
+    if settings.gemini_api_key is None or settings.embeddings_model is None:
+        raise ConfigurationError("GEMINI_API_KEY and EMBEDDINGS_MODEL are required for gemini")
+    return GeminiEmbedder(
+        api_key=settings.gemini_api_key.get_secret_value(),
+        model=settings.embeddings_model,
+        dimension=settings.embeddings_dim,
+        timeout_s=settings.llm_timeout_s,
+        max_retries=settings.llm_max_retries,
+    )
+
+
+embeddings_registry.register("fake", lambda settings: FakeEmbedder(dimension=settings.embeddings_dim))
+embeddings_registry.register("gemini", _build_gemini_embedder)
 
 
 def build_llm(settings: Settings) -> LLM:
