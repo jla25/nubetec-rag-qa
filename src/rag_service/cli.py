@@ -3,6 +3,7 @@
     python -m rag_service.cli retrieve "¿Cuántas semanas de paternidad me dan?"
     python -m rag_service.cli generate "¿Cuántas semanas de paternidad me dan?"
     python -m rag_service.cli ask "¿Cuántas semanas de paternidad me dan?" --url http://api:8000
+    python -m rag_service.cli eval --label baseline-vector-v2
 
 `retrieve` shows what the configured retriever returns for a question, with scores and the
 relevance gate decision. `generate` also builds the versioned prompt and calls the configured
@@ -12,12 +13,16 @@ with the gate, citation checks and logs, is the query service (phase 2.3). Both 
 settings as the API and read the service database. Like /ask, they mask personal data in the
 question before embedding it or sending it to the LLM, and print the masked question. `ask` goes through HTTP: it posts each
 question to POST /ask of a running API and prints the JSON response, as a client would see it.
+`eval` runs the evaluation set (eval/questions.json) through the real flow and writes the report
+to eval/results/<label>.json. --prompt-version, --retrieval-mode and --top-k override the
+settings for that run only, so configurations can be compared without editing .env.
 """
 
 import argparse
 import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 import httpx
 
@@ -25,11 +30,14 @@ from rag_service.config.factory import (
     build_llm,
     build_privacy_guard,
     build_prompt_repository,
+    build_query_service,
     build_retriever,
     build_vector_store,
 )
-from rag_service.config.settings import load_settings
+from rag_service.config.settings import Settings, load_settings
 from rag_service.domain.models import LLMAnswer, RetrievedChunk
+from rag_service.evaluation.dataset import load_questions
+from rag_service.evaluation.runner import EvaluationRunner, format_summary
 from rag_service.services.prompting import build_answer_prompt
 from rag_service.services.relevance import best_similarity, passes_relevance_gate
 
@@ -70,6 +78,49 @@ def ask_over_http(base_url: str, questions: Sequence[str], client: httpx.Client 
     return exit_code
 
 
+def run_evaluation(settings: Settings, args: argparse.Namespace) -> int:
+    """Run the evaluation set and save the report. Returns 1 if any run had an error."""
+    overrides = {
+        name: value
+        for name, value in (
+            ("prompt_version", args.prompt_version),
+            ("retrieval_mode", args.retrieval_mode),
+            ("top_k", args.top_k),
+        )
+        if value is not None
+    }
+    settings = settings.model_copy(update=overrides)
+    store = build_vector_store(settings)
+    runner = EvaluationRunner(
+        privacy=build_privacy_guard(settings),
+        retriever=build_retriever(settings, store),
+        query=build_query_service(settings, store),
+        top_k=settings.top_k,
+    )
+    report = runner.run(load_questions(Path(args.questions)), repeats=args.repeats, delay_s=args.delay_s)
+    report = {
+        "label": args.label,
+        "config": {
+            "llm_provider": settings.llm_provider,
+            "llm_model": settings.llm_model,
+            "embeddings_model": settings.embeddings_model,
+            "retrieval_mode": settings.retrieval_mode,
+            "top_k": settings.top_k,
+            "similarity_threshold": settings.similarity_threshold,
+            "prompt_version": settings.prompt_version,
+            "include_obsolete": settings.include_obsolete,
+            "privacy_guard_enabled": settings.privacy_guard_enabled,
+        },
+        **report,
+    }
+    output = Path(args.results_dir) / f"{args.label}.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(format_summary(report))
+    print(f"Guardado en {output.as_posix()}")
+    return int(report["summary"]["errors"] > 0)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="rag_service.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -83,12 +134,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     ask = commands.add_parser("ask", help="post questions to POST /ask of a running API")
     ask.add_argument("question", nargs="+")
     ask.add_argument("--url", default="http://api:8000")
+    evaluate = commands.add_parser("eval", help="run the evaluation set and save the report")
+    evaluate.add_argument("--label", required=True, help="report name: eval/results/<label>.json")
+    evaluate.add_argument("--repeats", type=int, default=3)
+    evaluate.add_argument("--delay-s", type=float, default=0.0, help="pause between runs (rate limits)")
+    evaluate.add_argument("--prompt-version", default=None)
+    evaluate.add_argument("--retrieval-mode", choices=["vector", "hybrid"], default=None)
+    evaluate.add_argument("--top-k", type=int, default=None)
+    evaluate.add_argument("--questions", default="eval/questions.json")
+    evaluate.add_argument("--results-dir", default="eval/results")
     args = parser.parse_args(argv)
 
     if args.command == "ask":
         return ask_over_http(args.url, args.question)
 
     settings = load_settings()
+    if args.command == "eval":
+        return run_evaluation(settings, args)
     privacy = build_privacy_guard(settings)
     retriever = build_retriever(settings, build_vector_store(settings))
     if args.command == "generate":

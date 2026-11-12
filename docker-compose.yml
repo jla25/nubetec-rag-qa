@@ -57,6 +57,8 @@ services:
       - ./tests:/app/tests
       - ./docs:/app/docs:ro
       - ./prompts:/app/prompts:ro
+      # Writable: "cli eval" saves its reports in eval/results.
+      - ./eval:/app/eval
     command: ["pytest"]
 
 volumes:

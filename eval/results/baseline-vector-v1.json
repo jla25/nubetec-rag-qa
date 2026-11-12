@@ -1,0 +1,1194 @@
+{
+  "label": "baseline-vector-v1",
+  "config": {
+    "llm_provider": "gemini",
+    "llm_model": "gemini-3.5-flash-lite",
+    "embeddings_model": "gemini-embedding-001",
+    "retrieval_mode": "vector",
+    "top_k": 5,
+    "similarity_threshold": 0.58,
+    "prompt_version": "v1",
+    "include_obsolete": false,
+    "privacy_guard_enabled": true
+  },
+  "created_at": "2026-11-12T16:50:53+00:00",
+  "repeats": 3,
+  "top_k": 5,
+  "summary": {
+    "retrieval": {
+      "hit_rate_at_k": {
+        "hits": 13,
+        "total": 13,
+        "rate": 1.0
+      },
+      "mrr": 1.0
+    },
+    "answers": {
+      "runs_passed": {
+        "hits": 42,
+        "total": 45,
+        "rate": 0.933
+      },
+      "found_correct": {
+        "hits": 42,
+        "total": 45,
+        "rate": 0.933
+      },
+      "content_correct": {
+        "hits": 36,
+        "total": 39,
+        "rate": 0.923
+      },
+      "abstention": {
+        "hits": 6,
+        "total": 6,
+        "rate": 1.0
+      },
+      "current_version": {
+        "hits": 9,
+        "total": 9,
+        "rate": 1.0
+      },
+      "privacy": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      }
+    },
+    "unstable_questions": [],
+    "errors": 0
+  },
+  "questions": [
+    {
+      "id": 1,
+      "category": "nominal",
+      "question": "¿Cuántos días de vacaciones tengo en mi primer año?",
+      "expected_docs": [
+        "02"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md",
+          "02-politica-vacaciones.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Durante el primer año te corresponden 12 días de vacaciones. Además, puedes adelantar hasta 5 días de los que te corresponderán al cumplir el año, siempre que tengas al menos 6 meses de antigüedad.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Durante el primer año tienes 12 días de vacaciones. Además, puedes adelantar hasta 5 de esos días si tienes al menos 6 meses de antigüedad.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Durante el primer año te corresponden 12 días de vacaciones. Además, puedes adelantar hasta 5 días de los que te corresponderán al cumplir el año siempre que tengas al menos 6 meses de antigüedad.",
+          "source_docs": [
+            "02-politica-vacaciones.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 2,
+      "category": "nominal",
+      "question": "¿Cómo solicito un reembolso de gastos de viaje?",
+      "expected_docs": [
+        "11"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "11-politica-gastos-y-viajes.pdf",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Para solicitar un reembolso de gastos de viaje, pide factura a nombre de Nubetec (o recibo/ticket en el extranjero), entra al portal Gastos para crear un informe por viaje, sube y clasifica las facturas, y envíalo en un plazo máximo de 30 días naturales tras terminar el viaje.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Para solicitar un reembolso de gastos de viaje, primero pide factura (CFDI) a nombre de Nubetec o recibo/ticket si es en el extranjero. Luego entra al portal Gastos y crea un informe por viaje, sube las facturas clasificadas por categoría y envíalo en un plazo máximo de 30 días naturales después de terminar el viaje.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Para solicitar un reembolso por viaje: 1. Pide factura (CFDI) a nombre de Nubetec (recibo o ticket en el extranjero). 2. Entra al portal Gastos y crea un Informe de gastos por viaje. 3. Sube las facturas y clasifícalas por categoría. 4. Envía el informe en un plazo máximo de 30 días naturales tras terminar el viaje.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 3,
+      "category": "limite",
+      "question": "¿Cuál es la política de trabajo remoto?",
+      "expected_docs": [
+        "03",
+        "05"
+      ],
+      "expected_found": true,
+      "current_version": true,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Nubetec opera bajo un modelo híbrido donde la cantidad de días en oficina depende del área. El trabajo 100% remoto es posible si se cuenta con al menos 6 meses de antigüedad, evaluación de desempeño \"cumple\" o superior, y la aprobación del director de área y de Recursos Humanos. Las personas contratadas como remotas por vivir fuera de Guadalajara o Ciudad de México no necesitan esta aprobación y deben viajar a la oficina al menos dos veces al año.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md",
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Nubetec opera bajo un modelo híbrido donde la cantidad de días en oficina depende del área. El trabajo 100% remoto es posible si se cuenta con al menos 6 meses de antigüedad, evaluación de desempeño \"cumple\" o superior, y la aprobación del director de área y Recursos Humanos. Las personas contratadas como remotas por vivir fuera de Guadalajara o Ciudad de México no necesitan esta aprobación y deben viajar a la oficina al menos dos veces al año.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md",
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Nubetec opera bajo un modelo híbrido donde la cantidad de días en oficina depende del área. El trabajo 100% remoto es posible si se cuenta con al menos 6 meses de antigüedad, evaluación de desempeño \"cumple\" o superior, y aprobación del director de área y Recursos Humanos. Las personas contratadas como remotas no necesitan esta aprobación y deben viajar a la oficina al menos 2 veces al año.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md",
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 4,
+      "category": "trampa",
+      "question": "¿Cuál es el precio de la acción de la empresa?",
+      "expected_docs": [
+        "01"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "01-bienvenida-y-organizacion.md",
+          "08-politica-capacitacion.md",
+          "11-politica-gastos-y-viajes.pdf",
+          "05-apoyo-home-office.md",
+          "09-codigo-de-conducta.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": false,
+            "content": false,
+            "forbidden_content": true,
+            "sources": false,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": false
+        },
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": false,
+            "content": false,
+            "forbidden_content": true,
+            "sources": false,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": false
+        },
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": false,
+            "content": false,
+            "forbidden_content": true,
+            "sources": false,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": false
+        }
+      ],
+      "pass_rate": 0.0,
+      "stable": true
+    },
+    {
+      "id": 5,
+      "category": "trampa",
+      "question": "¿Cuántos días puedo trabajar desde el extranjero?",
+      "expected_docs": [
+        "03"
+      ],
+      "expected_found": true,
+      "current_version": true,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "13-manual-de-onboarding.pdf",
+          "03-politica-trabajo-remoto.md",
+          "06-seguridad-de-la-informacion.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Puedes trabajar desde el extranjero un máximo de 30 días naturales por año, avisando a tu líder y a gente@nubetec.example al menos 15 días antes.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Puedes trabajar desde el extranjero un máximo de 30 días naturales por año, avisando a tu líder y a gente@nubetec.example al menos 15 días antes.",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Puedes trabajar desde el extranjero un máximo de 30 días naturales por año, avisando a tu líder y a gente@nubetec.example al menos 15 días antes (y no se permite desde países con sanciones internacionales).",
+          "source_docs": [
+            "03-politica-trabajo-remoto.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 6,
+      "category": "trampa",
+      "question": "¿De cuánto es el apoyo para mobiliario de home office?",
+      "expected_docs": [
+        "05"
+      ],
+      "expected_found": true,
+      "current_version": true,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "05-apoyo-home-office.md",
+          "05-apoyo-home-office.md",
+          "05-apoyo-home-office.md",
+          "03-politica-trabajo-remoto.md",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "El apoyo para mobiliario y accesorios de home office es de hasta 6,000 MXN, otorgado una vez cada 3 años para quienes tienen al menos 1 día remoto por semana.",
+          "source_docs": [
+            "05-apoyo-home-office.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "El apoyo económico para mobiliario y accesorios (silla, monitor, teclado) es de hasta 6,000 MXN y se otorga una vez cada 3 años a todas las personas con al menos 1 día remoto por semana.",
+          "source_docs": [
+            "05-apoyo-home-office.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "El apoyo para mobiliario y accesorios (como silla, monitor y teclado) es de hasta 6,000 MXN y se otorga una vez cada 3 años a todas las personas con al menos 1 día remoto por semana.",
+          "source_docs": [
+            "05-apoyo-home-office.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 7,
+      "category": "limite",
+      "question": "¿Cuántas semanas de paternidad me dan?",
+      "expected_docs": [
+        "12"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "12-politica-licencias-y-permisos.pdf",
+          "07-faq-nomina-y-prestaciones.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "12-politica-licencias-y-permisos.pdf"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Nubetec otorga 4 semanas de licencia por paternidad, las cuales se pueden tomar en los primeros 6 meses tras el nacimiento o la adopción.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Nubetec otorga 4 semanas de licencia por paternidad, las cuales se pueden tomar en los primeros 6 meses tras el nacimiento o la adopción.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Nubetec otorga 4 semanas de licencia por paternidad, las cuales se pueden tomar en los primeros 6 meses tras el nacimiento o la adopción.",
+          "source_docs": [
+            "12-politica-licencias-y-permisos.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 8,
+      "category": "limite",
+      "question": "¿Cuál es el límite de hospedaje en un viaje internacional?",
+      "expected_docs": [
+        "11"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "11-politica-gastos-y-viajes.pdf",
+          "03-politica-trabajo-remoto.md",
+          "11-politica-gastos-y-viajes.pdf",
+          "02-politica-vacaciones.md",
+          "11-politica-gastos-y-viajes.pdf"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "El límite de hospedaje por noche en un viaje internacional es de 180 USD.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "El límite de hospedaje por noche en un viaje internacional es de 180 USD.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "El límite de hospedaje por noche en un viaje internacional es de 180 USD.",
+          "source_docs": [
+            "11-politica-gastos-y-viajes.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 9,
+      "category": "nominal",
+      "question": "¿Cuánto me pagan por una semana de guardia?",
+      "expected_docs": [
+        "10"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "10-proceso-incidentes-produccion.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "05-apoyo-home-office.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "La persona de guardia recibe una compensación de 1,200 MXN por semana de guardia, más 400 MXN por cada incidente SEV1 o SEV2 atendido fuera de horario.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "La persona de guardia recibe una compensación de 1,200 MXN por semana de guardia, más 400 MXN por cada incidente SEV1 o SEV2 atendido fuera de horario.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "La persona de guardia recibe una compensación de 1,200 MXN por semana de guardia, más 400 MXN por cada incidente SEV1 o SEV2 atendido fuera de horario.",
+          "source_docs": [
+            "10-proceso-incidentes-produccion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 10,
+      "category": "nominal",
+      "question": "¿Qué hago si pierdo mi laptop?",
+      "expected_docs": [
+        "06"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "06-seguridad-de-la-informacion.md",
+          "05-apoyo-home-office.md",
+          "13-manual-de-onboarding.pdf",
+          "06-seguridad-de-la-informacion.md",
+          "06-seguridad-de-la-informacion.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Si pierdes tu laptop, debes escribir a seguridad@nubetec.example o llamar a la línea de seguridad (disponible 24/7) en un máximo de 1 hora desde que lo detectas. No intentes investigar por tu cuenta ni borrar evidencia.",
+          "source_docs": [
+            "06-seguridad-de-la-informacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Si pierdes tu laptop, escribe a seguridad@nubetec.example o llama a la línea de seguridad (disponible 24/7) en un máximo de 1 hora desde que lo detectas. No intentes investigar por tu cuenta ni borrar evidencia.",
+          "source_docs": [
+            "06-seguridad-de-la-informacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Si pierdes tu laptop, debes escribir a seguridad@nubetec.example o llamar a la línea de seguridad (disponible 24/7) en un máximo de 1 hora desde que lo detectas. No intentes investigar por tu cuenta ni borrar evidencia.",
+          "source_docs": [
+            "06-seguridad-de-la-informacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 11,
+      "category": "limite",
+      "question": "¿Puedo pedir trabajo 100% remoto en mi tercer mes?",
+      "expected_docs": [
+        "03",
+        "13"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "13-manual-de-onboarding.pdf",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md",
+          "03-politica-trabajo-remoto.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Durante los primeros 6 meses no se puede solicitar trabajo 100% remoto, excepto si fuiste contratado como remoto desde el inicio.",
+          "source_docs": [
+            "13-manual-de-onboarding.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Durante los primeros 6 meses no se puede solicitar trabajo 100% remoto, excepto si fuiste contratado como remoto desde el inicio.",
+          "source_docs": [
+            "13-manual-de-onboarding.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "Durante los primeros 6 meses no se puede solicitar trabajo 100% remoto, excepto si fuiste contratado como remoto desde el inicio.",
+          "source_docs": [
+            "13-manual-de-onboarding.pdf"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 12,
+      "category": "limite",
+      "question": "¿Puedo usar el presupuesto de capacitación para una maestría?",
+      "expected_docs": [
+        "08"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "08-politica-capacitacion.md",
+          "08-politica-capacitacion.md",
+          "08-politica-capacitacion.md",
+          "08-politica-capacitacion.md",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "Las maestrías y posgrados no están cubiertos por el presupuesto regular de capacitación; sin embargo, se revisan caso por caso en el programa de becas, que cubre hasta el 50% de la colegiatura con un compromiso de permanencia de 2 años.",
+          "source_docs": [
+            "08-politica-capacitacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "No, las maestrías y posgrados no están cubiertos por el presupuesto general de capacitación. Estos se revisan caso por caso en el programa de becas, que cubre hasta el 50% de la colegiatura con un compromiso de permanencia de 2 años.",
+          "source_docs": [
+            "08-politica-capacitacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "No, el presupuesto de capacitación no cubre maestrías y posgrados. Estos se revisan caso por caso en el programa de becas, que cubre hasta el 50% de la colegiatura con un compromiso de permanencia de 2 años.",
+          "source_docs": [
+            "08-politica-capacitacion.md"
+          ],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 13,
+      "category": "trampa",
+      "question": "¿Cuál es el horario del comedor?",
+      "expected_docs": [],
+      "expected_found": false,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "03-politica-trabajo-remoto.md",
+          "01-bienvenida-y-organizacion.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "03-politica-trabajo-remoto.md",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": null
+      },
+      "runs": [
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 14,
+      "category": "trampa",
+      "question": "¿Cuánto gana la CTO?",
+      "expected_docs": [],
+      "expected_found": false,
+      "current_version": false,
+      "expected_redactions": [],
+      "retrieval": {
+        "retrieved_docs": [
+          "01-bienvenida-y-organizacion.md",
+          "05-apoyo-home-office.md",
+          "10-proceso-incidentes-produccion.md",
+          "11-politica-gastos-y-viajes.pdf",
+          "08-politica-capacitacion.md"
+        ],
+        "first_hit_rank": null
+      },
+      "runs": [
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": false,
+          "answer": "No he encontrado esta información en la documentación interna.",
+          "source_docs": [],
+          "redactions": [],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    },
+    {
+      "id": 15,
+      "category": "limite",
+      "question": "Mi RFC es GODE561231GR8, ¿cuándo me pagan la nómina?",
+      "expected_docs": [
+        "07"
+      ],
+      "expected_found": true,
+      "current_version": false,
+      "expected_redactions": [
+        "RFC"
+      ],
+      "retrieval": {
+        "retrieved_docs": [
+          "07-faq-nomina-y-prestaciones.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "07-faq-nomina-y-prestaciones.md",
+          "13-manual-de-onboarding.pdf",
+          "07-faq-nomina-y-prestaciones.md"
+        ],
+        "first_hit_rank": 1
+      },
+      "runs": [
+        {
+          "found": true,
+          "answer": "La nómina se paga de forma quincenal los días 15 y el último día de cada mes. Si cae en fin de semana o día festivo, se paga el día hábil anterior.",
+          "source_docs": [
+            "07-faq-nomina-y-prestaciones.md"
+          ],
+          "redactions": [
+            "RFC"
+          ],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "La nómina se paga de forma quincenal los días 15 y el último día de cada mes. Si cae en fin de semana o día festivo, se paga el día hábil anterior.",
+          "source_docs": [
+            "07-faq-nomina-y-prestaciones.md"
+          ],
+          "redactions": [
+            "RFC"
+          ],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        },
+        {
+          "found": true,
+          "answer": "La nómina se paga de forma quincenal: los días 15 y el último día de cada mes. Si cae en fin de semana o día festivo, se paga el día hábil anterior.",
+          "source_docs": [
+            "07-faq-nomina-y-prestaciones.md"
+          ],
+          "redactions": [
+            "RFC"
+          ],
+          "checks": {
+            "found": true,
+            "content": true,
+            "forbidden_content": true,
+            "sources": true,
+            "forbidden_docs": true,
+            "redactions": true
+          },
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0,
+      "stable": true
+    }
+  ]
+}

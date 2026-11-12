@@ -301,7 +301,7 @@ Cambiar de modelo de embeddings cambia `EMBEDDINGS_DIM` y obliga a reindexar; ca
 │   ├── services/              # ingestion.py, query.py
 │   ├── api/                   # app.py, routes.py, schemas.py
 │   └── observability/         # logging.py
-├── eval/                      # dataset.yaml, run_eval.py, judge.py, results/
+├── eval/                      # questions.json y results/ (el código está en src/rag_service/evaluation/)
 └── tests/                     # unit/, integration/
 ```
 
