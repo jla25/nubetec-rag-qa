@@ -1,16 +1,20 @@
 """Provider factory: the only place that decides which adapter implements each port.
 
 Adapters register their builders here as they are added (embeddings in 1.3, vector store in
-1.4, LLM in 2.2).
+1.4, LLM in 2.2). Services are assembled here too, so they only ever see ports.
 """
 
+from rag_service.adapters.chunking.section import SectionChunker
 from rag_service.adapters.embeddings.fake import FakeEmbedder
 from rag_service.adapters.embeddings.gemini import GeminiEmbedder
+from rag_service.adapters.loaders.markdown import MarkdownLoader
+from rag_service.adapters.loaders.pdf import PdfLoader
 from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
 from rag_service.domain.ports import LLM, Embedder, VectorStore
+from rag_service.services.ingestion import IngestionService
 
 llm_registry: ProviderRegistry[LLM] = ProviderRegistry("llm")
 llm_registry.declare_planned("ollama")
@@ -54,3 +58,14 @@ def build_vector_store(settings: Settings) -> VectorStore:
     store = PgVectorStore(database_url=settings.database_url, dimension=settings.embeddings_dim)
     store.initialize()
     return store
+
+
+def build_ingestion_service(settings: Settings, store: VectorStore) -> IngestionService:
+    """Assemble the ingestion flow from the configured adapters."""
+    return IngestionService(
+        loaders=[MarkdownLoader(), PdfLoader()],
+        chunker=SectionChunker(max_tokens=settings.chunk_max_tokens, overlap_tokens=settings.chunk_overlap),
+        embedder=build_embedder(settings),
+        store=store,
+        docs_path=settings.docs_path,
+    )
