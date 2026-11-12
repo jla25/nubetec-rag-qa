@@ -9,18 +9,36 @@ from collections.abc import Callable
 from rag_service.adapters.chunking.section import SectionChunker
 from rag_service.adapters.embeddings.fake import FakeEmbedder
 from rag_service.adapters.embeddings.gemini import GeminiEmbedder
+from rag_service.adapters.llm.fake import FakeLLM
+from rag_service.adapters.llm.gemini import GeminiLLM
 from rag_service.adapters.loaders.markdown import MarkdownLoader
 from rag_service.adapters.loaders.pdf import PdfLoader
+from rag_service.adapters.prompts.file_repository import FilePromptRepository
 from rag_service.adapters.retrieval.vector import VectorRetriever
 from rag_service.adapters.vectorstore.pgvector import PgVectorStore
 from rag_service.config.registry import ProviderRegistry
 from rag_service.config.settings import Settings
 from rag_service.domain.errors import ConfigurationError
-from rag_service.domain.ports import LLM, Embedder, Retriever, VectorStore
+from rag_service.domain.ports import LLM, Embedder, PromptRepository, Retriever, VectorStore
 from rag_service.services.ingestion import IngestionService
 
 llm_registry: ProviderRegistry[LLM] = ProviderRegistry("llm")
 llm_registry.declare_planned("ollama")
+
+
+def _build_gemini_llm(settings: Settings) -> LLM:
+    if settings.gemini_api_key is None or settings.llm_model is None:
+        raise ConfigurationError("GEMINI_API_KEY and LLM_MODEL are required for gemini")
+    return GeminiLLM(
+        api_key=settings.gemini_api_key.get_secret_value(),
+        model=settings.llm_model,
+        timeout_s=settings.llm_timeout_s,
+        max_retries=settings.llm_max_retries,
+    )
+
+
+llm_registry.register("fake", lambda settings: FakeLLM())
+llm_registry.register("gemini", _build_gemini_llm)
 
 embeddings_registry: ProviderRegistry[Embedder] = ProviderRegistry("embeddings")
 embeddings_registry.declare_planned("ollama")
@@ -63,6 +81,11 @@ def build_embedder(settings: Settings) -> Embedder:
 def build_retriever(settings: Settings, store: VectorStore) -> Retriever:
     """Build the retriever selected by RETRIEVAL_MODE."""
     return retriever_registry.build(settings.retrieval_mode, settings)(store)
+
+
+def build_prompt_repository(settings: Settings) -> PromptRepository:
+    """Prompts are read from PROMPTS_PATH (the prompts/ folder of the repository)."""
+    return FilePromptRepository(settings.prompts_path)
 
 
 def build_vector_store(settings: Settings) -> VectorStore:

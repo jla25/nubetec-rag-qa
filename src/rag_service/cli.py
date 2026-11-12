@@ -1,18 +1,24 @@
 """Command-line tools for inspecting the system by hand.
 
     python -m rag_service.cli retrieve "¿Cuántas semanas de paternidad me dan?"
+    python -m rag_service.cli generate "¿Cuántas semanas de paternidad me dan?"
 
-Shows what the configured retriever returns for a question, with scores and the relevance
-gate decision, using the same settings as the API. It reads the service database.
+`retrieve` shows what the configured retriever returns for a question, with scores and the
+relevance gate decision. `generate` also builds the versioned prompt and calls the configured
+LLM, printing its structured output. `generate` ALWAYS calls the LLM, even when the gate would
+stop the question: it is a lab tool to see how the model behaves in isolation. The real flow,
+with the gate, citation checks and logs, is the query service (phase 2.3). Both use the same
+settings as the API and read the service database.
 """
 
 import argparse
 import sys
 from collections.abc import Sequence
 
-from rag_service.config.factory import build_retriever, build_vector_store
+from rag_service.config.factory import build_llm, build_prompt_repository, build_retriever, build_vector_store
 from rag_service.config.settings import load_settings
-from rag_service.domain.models import RetrievedChunk
+from rag_service.domain.models import LLMAnswer, RetrievedChunk
+from rag_service.services.prompting import build_answer_prompt
 from rag_service.services.relevance import best_similarity, passes_relevance_gate
 
 
@@ -28,19 +34,39 @@ def format_results(question: str, results: Sequence[RetrievedChunk], threshold: 
     return "\n".join(lines)
 
 
+def format_answer(answer: LLMAnswer, results: Sequence[RetrievedChunk]) -> str:
+    """Human-readable report of one LLM answer, flagging citations that were not retrieved."""
+    retrieved = {result.chunk.chunk_id for result in results}
+    lines = [f"found: {str(answer.found).lower()}", f"answer: {answer.answer}"]
+    for chunk_id in answer.cited_chunk_ids:
+        mark = "" if chunk_id in retrieved else "  <- NO RECUPERADO"
+        lines.append(f"cita: {chunk_id}{mark}")
+    return "\n".join(lines)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="rag_service.cli")
     commands = parser.add_subparsers(dest="command", required=True)
-    retrieve = commands.add_parser("retrieve", help="show the chunks retrieved for a question")
-    retrieve.add_argument("question", nargs="+")
-    retrieve.add_argument("--top-k", type=int, default=None)
+    for name, help_text in (
+        ("retrieve", "show the chunks retrieved for a question"),
+        ("generate", "retrieve, build the prompt and show the LLM structured output"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("question", nargs="+")
+        command.add_argument("--top-k", type=int, default=None)
     args = parser.parse_args(argv)
 
     settings = load_settings()
     retriever = build_retriever(settings, build_vector_store(settings))
+    if args.command == "generate":
+        llm = build_llm(settings)
+        template = build_prompt_repository(settings).get("answer", settings.prompt_version)
     for question in args.question:
         results = retriever.retrieve(question, top_k=args.top_k or settings.top_k)
         print(format_results(question, results, settings.similarity_threshold))
+        if args.command == "generate":
+            prompt = build_answer_prompt(template, question, results)
+            print(format_answer(llm.complete_json(prompt, LLMAnswer), results))
         print()
     return 0
 

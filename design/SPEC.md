@@ -254,7 +254,7 @@ Cambiar de modelo de embeddings cambia `EMBEDDINGS_DIM` y obliga a reindexar; ca
 | Variable | Ejemplo | Nota |
 |---|---|---|
 | `LLM_PROVIDER` | `gemini` | `gemini` \| `fake` \| `ollama` (no implementado) |
-| `LLM_MODEL` | *(a confirmar al configurar)* | |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Código estable, nunca un alias `-latest` |
 | `EMBEDDINGS_PROVIDER` | `gemini` | `gemini` \| `fake` \| `ollama` (no implementado) |
 | `EMBEDDINGS_MODEL` | *(a confirmar al configurar)* | Multilingüe |
 | `EMBEDDINGS_DIM` | *(según el modelo)* | |
@@ -269,6 +269,7 @@ Cambiar de modelo de embeddings cambia `EMBEDDINGS_DIM` y obliga a reindexar; ca
 | `SIMILARITY_THRESHOLD` | `0.5` | Calibrado en la fase 4.2 |
 | `INCLUDE_OBSOLETE` | `false` | |
 | `PROMPT_VERSION` | `v1` | |
+| `PROMPTS_PATH` | `/app/prompts` | Carpeta `prompts/` del repositorio |
 | `LLM_TIMEOUT_S` | `20` | |
 | `LLM_MAX_RETRIES` | `2` | |
 | `PRIVACY_GUARD_ENABLED` | `true` | |

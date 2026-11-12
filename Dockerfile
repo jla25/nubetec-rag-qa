@@ -14,6 +14,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project
 
 COPY src ./src
+COPY prompts ./prompts
 RUN uv sync --frozen
 
 EXPOSE 8000

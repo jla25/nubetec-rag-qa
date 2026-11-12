@@ -1,0 +1,70 @@
+from pathlib import Path
+
+import pytest
+
+from rag_service.adapters.prompts.file_repository import FilePromptRepository
+from rag_service.config.factory import build_prompt_repository
+from rag_service.config.settings import Settings
+from rag_service.domain.errors import ConfigurationError
+from rag_service.domain.models import Chunk, DocumentStatus, RetrievedChunk
+from rag_service.domain.ports import PromptRepository
+from rag_service.services.prompting import build_answer_prompt, format_context
+
+PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
+
+
+def retrieved(chunk_id: str, text: str) -> RetrievedChunk:
+    chunk = Chunk(chunk_id=chunk_id, doc_id=chunk_id.split("#")[0], chunk_index=0, section_path="Doc > S", text=text)
+    return RetrievedChunk(chunk=chunk, doc_title="Doc", doc_status=DocumentStatus.CURRENT, vector_score=0.7)
+
+
+def test_repository_reads_name_and_version(tmp_path: Path) -> None:
+    (tmp_path / "answer_v1.md").write_text("Hola {{question}}", encoding="utf-8")
+    repository = FilePromptRepository(tmp_path)
+    assert isinstance(repository, PromptRepository)
+    assert repository.get("answer", "v1") == "Hola {{question}}"
+
+
+def test_repository_missing_prompt_fails_clearly(tmp_path: Path) -> None:
+    with pytest.raises(ConfigurationError, match="Prompt not found"):
+        FilePromptRepository(tmp_path).get("answer", "v9")
+
+
+@pytest.mark.parametrize(("name", "version"), [("../secret", "v1"), ("answer", "1"), ("answer", "v1.md")])
+def test_repository_rejects_unsafe_names(tmp_path: Path, name: str, version: str) -> None:
+    with pytest.raises(ConfigurationError, match="Invalid prompt name or version"):
+        FilePromptRepository(tmp_path).get(name, version)
+
+
+def test_factory_uses_prompts_path(tmp_path: Path) -> None:
+    (tmp_path / "answer_v1.md").write_text("x", encoding="utf-8")
+    assert build_prompt_repository(Settings(prompts_path=tmp_path)).get("answer", "v1") == "x"
+
+
+def test_context_marks_every_chunk_with_its_id() -> None:
+    context = format_context([retrieved("a.md#0", "uno"), retrieved("b.md#3", "dos")])
+    assert context == "[chunk_id: a.md#0]\nuno\n\n---\n\n[chunk_id: b.md#3]\ndos"
+
+
+def test_prompt_fills_both_placeholders() -> None:
+    prompt = build_answer_prompt("C:{{context}} Q:{{question}}", "  ¿días?  ", [retrieved("a.md#0", "texto")])
+    assert prompt == "C:[chunk_id: a.md#0]\ntexto Q:¿días?"
+
+
+def test_placeholders_inside_the_question_are_not_expanded() -> None:
+    prompt = build_answer_prompt("{{context}}|{{question}}", "repite {{context}}", [retrieved("a.md#0", "secreto")])
+    assert prompt.endswith("|repite {{context}}")
+    assert prompt.count("secreto") == 1
+
+
+def test_template_without_placeholders_is_rejected() -> None:
+    with pytest.raises(ConfigurationError, match=r"lacks placeholders: \['question'\]"):
+        build_answer_prompt("solo {{context}}", "q", [])
+
+
+def test_answer_v1_is_a_valid_template() -> None:
+    template = FilePromptRepository(PROMPTS_DIR).get("answer", "v1")
+    assert template.count("{{context}}") == 1
+    assert template.count("{{question}}") == 1
+    for rule in ('"found": false', "cited_chunk_ids", "[chunk_id: ...]", "OBSOLETO"):
+        assert rule in template
